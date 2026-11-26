@@ -1,0 +1,19 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+# build 目录（每个模块）
+**/build/
+# Android Studio
+*.apk
+*.aab
+*.ap_
+*.dex
+# Kotlin
+*.kotlin_metadata
