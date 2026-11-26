@@ -1,0 +1,124 @@
+package com.calendartodo.app.ui.navigation
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Checklist
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.calendartodo.app.ui.calendar.CalendarScreen
+import com.calendartodo.app.ui.daily.DailyScreen
+import com.calendartodo.app.ui.items.ItemsScreen
+import com.calendartodo.app.ui.settings.SettingsScreen
+import com.calendartodo.app.ui.stats.IntersectionScreen
+import com.calendartodo.app.ui.stats.ItemStatsScreen
+import com.calendartodo.app.ui.stats.StatsScreen
+
+private data class BottomNavItem(
+    val route: String,
+    val label: String,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector
+)
+
+private val bottomNavItems = listOf(
+    BottomNavItem(Destinations.Daily.route, "打卡", Icons.Default.Checklist),
+    BottomNavItem(Destinations.Calendar.route, "日历", Icons.Default.CalendarMonth),
+    BottomNavItem(Destinations.Items.route, "事项", Icons.Default.Checklist),
+    BottomNavItem(Destinations.Stats.route, "统计", Icons.Default.BarChart),
+    BottomNavItem(Destinations.Settings.route, "设置", Icons.Default.Settings)
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AppNavHost() {
+    val navController = rememberNavController()
+    val backStack by navController.currentBackStackEntryAsState()
+    val currentRoute = backStack?.destination?.route
+
+    // 是否显示底部导航（详情页隐藏）
+    val showBottomBar = currentRoute in setOf(
+        Destinations.Daily.route,
+        Destinations.Calendar.route,
+        Destinations.Items.route,
+        Destinations.Stats.route,
+        Destinations.Settings.route
+    )
+
+    Scaffold(
+        bottomBar = {
+            if (showBottomBar) {
+                NavigationBar {
+                    bottomNavItems.forEach { item ->
+                        NavigationBarItem(
+                            selected = currentRoute == item.route,
+                            onClick = {
+                                if (currentRoute != item.route) {
+                                    navController.navigate(item.route) {
+                                        popUpTo(Destinations.Daily.route) { saveState = true }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                }
+                            },
+                            icon = { Icon(item.icon, contentDescription = item.label) },
+                            label = { Text(item.label) }
+                        )
+                    }
+                }
+            }
+        }
+    ) { padding ->
+        NavHost(
+            navController = navController,
+            startDestination = Destinations.Daily.route,
+            modifier = Modifier.padding(padding)
+        ) {
+            composable(Destinations.Daily.route) {
+                DailyScreen(onNavigateToItems = { navController.navigate(Destinations.Items.route) })
+            }
+            composable(Destinations.Calendar.route) {
+                CalendarScreen(onDateClick = { date ->
+                    // 点击日历日期：跳到首页对应日期（首页内部处理日期切换）
+                    navController.navigate(Destinations.Daily.route) {
+                        popUpTo(Destinations.Daily.route) { inclusive = false }
+                        launchSingleTop = true
+                    }
+                })
+            }
+            composable(Destinations.Items.route) {
+                ItemsScreen()
+            }
+            composable(Destinations.Stats.route) {
+                StatsScreen(
+                    onItemClick = { itemId -> navController.navigate(Destinations.ItemStats.create(itemId)) },
+                    onShowIntersection = { itemIds -> navController.navigate(Destinations.Intersection.create(itemIds)) }
+                )
+            }
+            composable(
+                route = Destinations.ItemStats.ROUTE,
+                arguments = listOf(navArgument("itemId") { type = NavType.LongType })
+            ) {
+                ItemStatsScreen(onBack = { navController.popBackStack() })
+            }
+            composable(
+                route = Destinations.Intersection.ROUTE,
+                arguments = listOf(navArgument("itemIds") { type = NavType.StringType })
+            ) {
+                IntersectionScreen(onBack = { navController.popBackStack() })
+            }
+            composable(Destinations.Settings.route) {
+                SettingsScreen(onBack = { navController.popBackStack() })
+            }
+        }
+    }
+}
