@@ -45,14 +45,14 @@ fun DailyScreen(
     viewModel: DailyViewModel = viewModel(factory = DailyViewModel.Factory),
     onNavigateToItems: () -> Unit = {}
 ) {
-    val selectedDate by viewModel.selectedDate
-    val allItems by viewModel.allItems
-    val completedItemIds by viewModel.completedItemIds
-    val editingItemIds by viewModel.editingItemIds
-    val isEditing by viewModel.isEditing
-    val todayExtraItemIds by viewModel.todayExtraItemIds
-    val wallpaperFile by viewModel.wallpaperFile
-    val isEditable by viewModel.isEditable
+    val selectedDate by viewModel.selectedDate.collectAsState()
+    val allItems by viewModel.allItems.collectAsState()
+    val completedItemIds by viewModel.completedItemIds.collectAsState()
+    val editingItemIds by viewModel.editingItemIds.collectAsState()
+    val isEditing by viewModel.isEditing.collectAsState()
+    val todayExtraItemIds by viewModel.todayExtraItemIds.collectAsState()
+    val wallpaperFile by viewModel.wallpaperFile.collectAsState()
+    val isEditable by viewModel.isEditable.collectAsState()
 
     val today = DateUtils.today()
     val (lunarStr, festival) = remember(selectedDate) {
@@ -160,8 +160,9 @@ fun DailyScreen(
     if (showAddDialog) {
         AddItemDialog(
             allItems = allItems,
-            excludeIds = (completedItemIds + todayExtraItemIds).let {
-                if (isEditing) editingItemIds + it else it
+            excludeIds = run {
+                val base = completedItemIds + todayExtraItemIds
+                if (isEditing) editingItemIds + base else base
             },
             onAdd = { item ->
                 viewModel.addTodayItem(item.id)

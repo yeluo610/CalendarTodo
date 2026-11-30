@@ -6,6 +6,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.lifecycle.viewmodel.compose.APPLICATION_KEY
+import androidx.lifecycle.viewmodel.compose.createSavedStateHandle
 import com.calendartodo.app.data.AppDatabase
 import com.calendartodo.app.data.AppRepository
 import com.calendartodo.app.data.Item
@@ -55,7 +57,7 @@ class IntersectionViewModel(
     companion object {
         val Factory = viewModelFactory {
             initializer {
-                val app = this[androidx.lifecycle.viewmodel.compose.APPLICATION_KEY] as Application
+                val app = this[APPLICATION_KEY] as Application
                 val savedStateHandle = createSavedStateHandle()
                 val db = AppDatabase.getInstance(app)
                 val repo = AppRepository(db.itemDao(), db.dayRecordDao(), db.dayRecordItemDao())

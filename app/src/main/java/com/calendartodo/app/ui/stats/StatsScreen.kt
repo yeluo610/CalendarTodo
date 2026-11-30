@@ -27,8 +27,8 @@ fun StatsScreen(
     onItemClick: (Long) -> Unit,
     onShowIntersection: (List<Long>) -> Unit
 ) {
-    val items by viewModel.items
-    val completedCounts by viewModel.completedCounts
+    val items by viewModel.items.collectAsState()
+    val completedCounts by viewModel.completedCounts.collectAsState()
 
     val selectedIds = remember { mutableStateListOf<Long>() }
 

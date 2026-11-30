@@ -27,10 +27,10 @@ fun IntersectionScreen(
     onBack: () -> Unit,
     viewModel: IntersectionViewModel = viewModel(factory = IntersectionViewModel.Factory)
 ) {
-    val selectedItems by viewModel.selectedItems
-    val intersectionDates by viewModel.intersectionDates
-    val unionDates by viewModel.unionDates
-    val mode by viewModel.mode
+    val selectedItems by viewModel.selectedItems.collectAsState()
+    val intersectionDates by viewModel.intersectionDates.collectAsState()
+    val unionDates by viewModel.unionDates.collectAsState()
+    val mode by viewModel.mode.collectAsState()
 
     val displayDates = if (mode == IntersectionMode.INTERSECTION) intersectionDates else unionDates
     val displaySet = displayDates.toSet()

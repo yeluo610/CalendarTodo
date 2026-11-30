@@ -11,7 +11,9 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 
@@ -21,7 +23,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory)
 ) {
-    val message by viewModel.message
+    val message by viewModel.message.collectAsState()
 
     // 文件选择器（导入用）
     val pickFile = rememberLauncherForActivityResult(
@@ -118,11 +120,11 @@ fun SettingsScreen(
             }
 
             // 消息提示
-            message?.let { msg ->
+            if (message != null) {
                 Spacer(Modifier.height(8.dp))
                 Card {
                     Text(
-                        text = msg,
+                        text = message!!,
                         modifier = Modifier.fillMaxWidth().padding(16.dp)
                     )
                 }

@@ -84,7 +84,7 @@ object LunarUtils {
     fun solarToLunar(date: LocalDate): Pair<String, String?> {
         // 基于 1900-01-31 (农历正月初一) 计算
         val baseDate = LocalDate.of(1900, 1, 31)
-        var offset = date.toEpochDay() - baseDate.toEpochDay()
+        var offset: Int = (date.toEpochDay() - baseDate.toEpochDay()).toInt()
 
         var temp = 0
         var lunarYear = 1900

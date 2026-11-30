@@ -24,16 +24,17 @@ import com.calendartodo.app.util.LunarUtils
 import java.time.DayOfWeek
 import java.time.LocalDate
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CalendarScreen(
     viewModel: CalendarViewModel = viewModel(factory = CalendarViewModel.Factory),
     onDateClick: (LocalDate) -> Unit
 ) {
-    val year by viewModel.displayedYear
-    val month by viewModel.displayedMonth
-    val completionMap by viewModel.completionMap
-    val defaultItemCount by viewModel.defaultItemCount
-    val recordedDates by viewModel.recordedDates
+    val year by viewModel.displayedYear.collectAsState()
+    val month by viewModel.displayedMonth.collectAsState()
+    val completionMap by viewModel.completionMap.collectAsState()
+    val defaultItemCount by viewModel.defaultItemCount.collectAsState()
+    val recordedDates by viewModel.recordedDates.collectAsState()
 
     val today = DateUtils.today()
     val gridDays = remember(year, month) { DateUtils.calendarGridDays(year, month) }
@@ -92,6 +93,7 @@ fun CalendarScreen(
                             day = day,
                             isCurrentMonth = day.monthValue == month,
                             isToday = day == today,
+                            today = today,
                             completedCount = completionMap[DateUtils.format(day)],
                             defaultCount = defaultItemCount,
                             isRecorded = recordedDates.contains(DateUtils.format(day)),
@@ -146,6 +148,7 @@ private fun WeekRow(
                 day = day,
                 isCurrentMonth = true,
                 isToday = day == today,
+                today = today,
                 completedCount = completionMap[DateUtils.format(day)],
                 defaultCount = defaultCount,
                 isRecorded = completionMap.containsKey(DateUtils.format(day)),
@@ -161,6 +164,7 @@ private fun DayCell(
     day: LocalDate,
     isCurrentMonth: Boolean,
     isToday: Boolean,
+    today: LocalDate,
     completedCount: Int?,
     defaultCount: Int,
     isRecorded: Boolean,

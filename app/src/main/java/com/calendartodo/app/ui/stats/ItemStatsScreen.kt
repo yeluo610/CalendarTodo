@@ -26,13 +26,13 @@ fun ItemStatsScreen(
     onBack: () -> Unit,
     viewModel: ItemStatsViewModel = viewModel(factory = ItemStatsViewModel.Factory)
 ) {
-    val itemName by viewModel.itemName
-    val itemColor by viewModel.itemColor
-    val totalDays by viewModel.totalDays
-    val monthlyCounts by viewModel.monthlyCounts
-    val completedDates by viewModel.completedDates
-    val currentStreak by viewModel.currentStreak
-    val longestStreak by viewModel.longestStreak
+    val itemName by viewModel.itemName.collectAsState()
+    val itemColor by viewModel.itemColor.collectAsState()
+    val totalDays by viewModel.totalDays.collectAsState()
+    val monthlyCounts by viewModel.monthlyCounts.collectAsState()
+    val completedDates by viewModel.completedDates.collectAsState()
+    val currentStreak by viewModel.currentStreak.collectAsState()
+    val longestStreak by viewModel.longestStreak.collectAsState()
 
     Scaffold(
         topBar = {

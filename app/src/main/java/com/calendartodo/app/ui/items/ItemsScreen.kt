@@ -14,17 +14,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.calendartodo.app.data.Item
 import com.calendartodo.app.ui.theme.ItemColorPalette
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ItemsScreen(
     viewModel: ItemsViewModel = viewModel(factory = ItemsViewModel.Factory)
 ) {
-    val items by viewModel.items
+    val items by viewModel.items.collectAsState()
 
     // 首次加载刷新完成天数
     LaunchedEffect(items) { viewModel.refreshCounts() }

@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.lifecycle.viewmodel.compose.APPLICATION_KEY
 import com.calendartodo.app.data.AppDatabase
 import com.calendartodo.app.data.AppRepository
 import com.calendartodo.app.util.DateUtils
@@ -92,7 +93,7 @@ class CalendarViewModel(
     companion object {
         val Factory = viewModelFactory {
             initializer {
-                val app = this[androidx.lifecycle.viewmodel.compose.APPLICATION_KEY] as Application
+                val app = this[APPLICATION_KEY] as Application
                 val db = AppDatabase.getInstance(app)
                 val repo = AppRepository(db.itemDao(), db.dayRecordDao(), db.dayRecordItemDao())
                 CalendarViewModel(app, repo)
