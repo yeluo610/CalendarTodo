@@ -27,9 +27,11 @@ import java.time.LocalDate
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CalendarScreen(
-    viewModel: CalendarViewModel = viewModel(factory = CalendarViewModel.Factory),
     onDateClick: (LocalDate) -> Unit
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val app = context.applicationContext as android.app.Application
+    val viewModel: CalendarViewModel = viewModel(factory = CalendarViewModel.factory(app))
     val year by viewModel.displayedYear.collectAsState()
     val month by viewModel.displayedMonth.collectAsState()
     val completionMap by viewModel.completionMap.collectAsState()

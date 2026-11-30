@@ -24,9 +24,12 @@ import com.calendartodo.app.ui.charts.HeatmapChart
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun IntersectionScreen(
-    onBack: () -> Unit,
-    viewModel: IntersectionViewModel = viewModel(factory = IntersectionViewModel.Factory)
+    itemIds: List<Long>,
+    onBack: () -> Unit
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val app = context.applicationContext as android.app.Application
+    val viewModel: IntersectionViewModel = viewModel(factory = IntersectionViewModel.factory(app, itemIds))
     val selectedItems by viewModel.selectedItems.collectAsState()
     val intersectionDates by viewModel.intersectionDates.collectAsState()
     val unionDates by viewModel.unionDates.collectAsState()

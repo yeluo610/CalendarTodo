@@ -23,9 +23,12 @@ import com.calendartodo.app.ui.charts.StreakSegmentChart
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ItemStatsScreen(
-    onBack: () -> Unit,
-    viewModel: ItemStatsViewModel = viewModel(factory = ItemStatsViewModel.Factory)
+    itemId: Long,
+    onBack: () -> Unit
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val app = context.applicationContext as android.app.Application
+    val viewModel: ItemStatsViewModel = viewModel(factory = ItemStatsViewModel.factory(app, itemId))
     val itemName by viewModel.itemName.collectAsState()
     val itemColor by viewModel.itemColor.collectAsState()
     val totalDays by viewModel.totalDays.collectAsState()

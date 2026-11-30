@@ -42,9 +42,11 @@ import java.time.LocalDate
  */
 @Composable
 fun DailyScreen(
-    viewModel: DailyViewModel = viewModel(factory = DailyViewModel.Factory),
     onNavigateToItems: () -> Unit = {}
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val app = context.applicationContext as android.app.Application
+    val viewModel: DailyViewModel = viewModel(factory = DailyViewModel.factory(app))
     val selectedDate by viewModel.selectedDate.collectAsState()
     val allItems by viewModel.allItems.collectAsState()
     val completedItemIds by viewModel.completedItemIds.collectAsState()

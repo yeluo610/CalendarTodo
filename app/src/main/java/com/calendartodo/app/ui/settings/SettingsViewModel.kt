@@ -5,14 +5,12 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.lifecycle.viewmodel.compose.APPLICATION_KEY
 import com.calendartodo.app.data.AppDatabase
 import com.calendartodo.app.data.AppRepository
 import com.calendartodo.app.data.DayRecord
 import com.calendartodo.app.data.DayRecordItem
 import com.calendartodo.app.data.Item
+import com.calendartodo.app.util.AndroidViewModelFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -122,13 +120,10 @@ class SettingsViewModel(
     }
 
     companion object {
-        val Factory = viewModelFactory {
-            initializer {
-                val app = this[APPLICATION_KEY] as Application
-                val db = AppDatabase.getInstance(app)
-                val repo = AppRepository(db.itemDao(), db.dayRecordDao(), db.dayRecordItemDao())
-                SettingsViewModel(app, repo)
-            }
+        fun factory(app: Application) = AndroidViewModelFactory(app) { application ->
+            val db = AppDatabase.getInstance(application)
+            val repo = AppRepository(db.itemDao(), db.dayRecordDao(), db.dayRecordItemDao())
+            SettingsViewModel(application, repo)
         }
     }
 }

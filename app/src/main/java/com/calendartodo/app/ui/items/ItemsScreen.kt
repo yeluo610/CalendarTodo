@@ -24,8 +24,10 @@ import com.calendartodo.app.ui.theme.ItemColorPalette
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ItemsScreen(
-    viewModel: ItemsViewModel = viewModel(factory = ItemsViewModel.Factory)
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val app = context.applicationContext as android.app.Application
+    val viewModel: ItemsViewModel = viewModel(factory = ItemsViewModel.factory(app))
     val items by viewModel.items.collectAsState()
 
     // 首次加载刷新完成天数
@@ -160,7 +162,7 @@ private fun ItemEditDialog(
     var selectedColorIndex by remember {
         mutableStateOf(
             item?.color?.let { c ->
-                ItemColorPalette.indexOfFirst { it.value.toArgb() == c }.takeIf { it >= 0 } ?: 0
+                ItemColorPalette.indexOfFirst { it.toArgb() == c }.takeIf { it >= 0 } ?: 0
             } ?: 0
         )
     }
@@ -204,7 +206,7 @@ private fun ItemEditDialog(
         },
         confirmButton = {
             Button(
-                onClick = { onConfirm(name.trim(), ItemColorPalette[selectedColorIndex].value.toArgb(), isDefault) },
+                onClick = { onConfirm(name.trim(), ItemColorPalette[selectedColorIndex].toArgb(), isDefault) },
                 enabled = name.isNotBlank()
             ) { Text("确定") }
         },

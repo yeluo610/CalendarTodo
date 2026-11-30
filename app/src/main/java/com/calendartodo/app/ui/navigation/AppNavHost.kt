@@ -107,14 +107,17 @@ fun AppNavHost() {
             composable(
                 route = Destinations.ItemStats.ROUTE,
                 arguments = listOf(navArgument("itemId") { type = NavType.LongType })
-            ) {
-                ItemStatsScreen(onBack = { navController.popBackStack() })
+            ) { backStackEntry ->
+                val itemId = backStackEntry.arguments?.getLong("itemId") ?: -1L
+                ItemStatsScreen(itemId = itemId, onBack = { navController.popBackStack() })
             }
             composable(
                 route = Destinations.Intersection.ROUTE,
                 arguments = listOf(navArgument("itemIds") { type = NavType.StringType })
-            ) {
-                IntersectionScreen(onBack = { navController.popBackStack() })
+            ) { backStackEntry ->
+                val idsStr = backStackEntry.arguments?.getString("itemIds") ?: ""
+                val ids = idsStr.split(",").mapNotNull { it.toLongOrNull() }
+                IntersectionScreen(itemIds = ids, onBack = { navController.popBackStack() })
             }
             composable(Destinations.Settings.route) {
                 SettingsScreen(onBack = { navController.popBackStack() })

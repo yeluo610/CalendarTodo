@@ -23,10 +23,12 @@ import com.calendartodo.app.data.Item
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StatsScreen(
-    viewModel: StatsViewModel = viewModel(factory = StatsViewModel.Factory),
     onItemClick: (Long) -> Unit,
     onShowIntersection: (List<Long>) -> Unit
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val app = context.applicationContext as android.app.Application
+    val viewModel: StatsViewModel = viewModel(factory = StatsViewModel.factory(app))
     val items by viewModel.items.collectAsState()
     val completedCounts by viewModel.completedCounts.collectAsState()
 

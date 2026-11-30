@@ -4,12 +4,9 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.lifecycle.viewmodel.compose.APPLICATION_KEY
-import androidx.lifecycle.viewmodel.compose.createSavedStateHandle
 import com.calendartodo.app.data.AppDatabase
 import com.calendartodo.app.data.AppRepository
+import com.calendartodo.app.util.AndroidViewModelFactory
 import com.calendartodo.app.util.DateUtils
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,10 +17,8 @@ import java.time.LocalDate
 class ItemStatsViewModel(
     app: Application,
     private val repo: AppRepository,
-    savedStateHandle: SavedStateHandle
+    val itemId: Long
 ) : AndroidViewModel(app) {
-
-    val itemId: Long = checkNotNull(savedStateHandle["itemId"])
 
     /** 事项名称 */
     private val _itemName = MutableStateFlow("")
@@ -118,14 +113,11 @@ class ItemStatsViewModel(
     }
 
     companion object {
-        val Factory = viewModelFactory {
-            initializer {
-                val app = this[APPLICATION_KEY] as Application
-                val savedStateHandle = createSavedStateHandle()
-                val db = AppDatabase.getInstance(app)
+        fun factory(app: Application, itemId: Long) =
+            AndroidViewModelFactory(app) { application ->
+                val db = AppDatabase.getInstance(application)
                 val repo = AppRepository(db.itemDao(), db.dayRecordDao(), db.dayRecordItemDao())
-                ItemStatsViewModel(app, repo, savedStateHandle)
+                ItemStatsViewModel(application, repo, itemId)
             }
-        }
     }
 }
