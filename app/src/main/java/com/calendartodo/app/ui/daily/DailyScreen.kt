@@ -78,7 +78,7 @@ fun DailyScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         // 淡化壁纸背景
-        WallpaperBackground(filePath = wallpaperFile)
+        WallpaperBackground(wallpaperPath = wallpaperFile)
 
         Column(
             modifier = Modifier
@@ -399,7 +399,7 @@ private fun PrimaryButton(text: String, icon: androidx.compose.ui.graphics.vecto
 }
 
 @Composable
-private fun SecondaryButton(icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit, text: String? = null) {
+private fun SecondaryButton(icon: androidx.compose.ui.graphics.vector.ImageVector? = null, onClick: () -> Unit, text: String? = null) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) 0.93f else 1f, tween(120), label = "secondary")
@@ -409,9 +409,11 @@ private fun SecondaryButton(icon: androidx.compose.ui.graphics.vector.ImageVecto
         shape = RoundedCornerShape(16.dp),
         contentPadding = PaddingValues(vertical = 14.dp, horizontal = if (text == null) 16.dp else 20.dp)
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+        if (icon != null) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+        }
         if (text != null) {
-            Spacer(Modifier.width(6.dp))
+            if (icon != null) Spacer(Modifier.width(6.dp))
             Text(text, color = MaterialTheme.colorScheme.primary)
         }
     }
