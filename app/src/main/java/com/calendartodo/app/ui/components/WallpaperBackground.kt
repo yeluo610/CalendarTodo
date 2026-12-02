@@ -1,0 +1,97 @@
+package com.calendartodo.app.ui.components
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import com.calendartodo.app.ui.theme.CreamBg
+import com.calendartodo.app.ui.theme.ShadowDark
+import java.io.File
+
+/**
+ * 淡化壁纸背景（全 App 复用）
+ *
+ * 效果：壁纸图 + 高斯模糊 + 暖色半透明遮罩，营造柔和氛围
+ * - 有图：壁纸模糊 + 暖色渐变遮罩（米白带焦糖暖意）
+ * - 无图：纯暖色渐变背景
+ */
+@Composable
+fun WallpaperBackground(
+    wallpaperPath: String?,
+    modifier: Modifier = Modifier
+) {
+    Box(modifier = modifier.fillMaxSize()) {
+        if (wallpaperPath != null) {
+            AsyncImage(
+                model = File(wallpaperPath),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .blur(32.dp) // 高斯模糊，弱化壁纸细节
+            )
+        }
+        // 暖色遮罩：无论有无壁纸都覆盖，统一氛围 + 保证可读性
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            CreamBg.copy(alpha = 0.86f),
+                            CreamBg.copy(alpha = 0.92f),
+                            CreamBg.copy(alpha = 0.96f)
+                        )
+                    )
+                )
+        )
+    }
+}
+
+/**
+ * 拟物卡片修饰器：柔和投影 + 大圆角
+ */
+fun Modifier.neumorphicCard(
+    cornerRadius: Dp = 20.dp,
+    elevation: Dp = 6.dp
+): Modifier = this
+    .clip(RoundedCornerShape(cornerRadius))
+    .shadow(
+        elevation = elevation,
+        shape = RoundedCornerShape(cornerRadius),
+        ambientColor = ShadowDark.copy(alpha = 0.3f),
+        spotColor = ShadowDark.copy(alpha = 0.4f)
+    )
+
+/**
+ * 按压弹性动效：按下时轻微缩放
+ * 用法：Modifier.scale(pressScale)，配合 pointerInput 检测按压
+ */
+@Composable
+fun pressScaleAnim(pressed: Boolean): Float {
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.96f else 1f,
+        animationSpec = tween(durationMillis = 120),
+        label = "pressScale"
+    )
+    return scale
+}
