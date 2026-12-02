@@ -49,21 +49,36 @@ fun WallpaperBackground(
                     .fillMaxSize()
                     .blur(32.dp) // 高斯模糊，弱化壁纸细节
             )
-        }
-        // 暖色遮罩：无论有无壁纸都覆盖，统一氛围 + 保证可读性
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            CreamBg.copy(alpha = 0.86f),
-                            CreamBg.copy(alpha = 0.92f),
-                            CreamBg.copy(alpha = 0.96f)
+            // 暖色遮罩：壁纸之上覆盖，统一氛围 + 保证可读性
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                CreamBg.copy(alpha = 0.86f),
+                                CreamBg.copy(alpha = 0.92f),
+                                CreamBg.copy(alpha = 0.96f)
+                            )
                         )
                     )
-                )
-        )
+            )
+        } else {
+            // 无图：暖色渐变背景（焦糖氛围，不再纯色）
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.linearGradient(
+                            colors = listOf(
+                                Color(0xFFF5EDE0), // 米白
+                                Color(0xFFEFE0CC), // 暖米
+                                Color(0xFFE8DCC8)  // 奶咖
+                            )
+                        )
+                    )
+            )
+        }
     }
 }
 

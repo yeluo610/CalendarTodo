@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 
 class StatsViewModel(
     app: Application,
@@ -27,16 +26,25 @@ class StatsViewModel(
     private val _completedCounts = MutableStateFlow<Map<Long, Int>>(emptyMap())
     val completedCounts: StateFlow<Map<Long, Int>> = _completedCounts.asStateFlow()
 
-    init { refreshCounts() }
+    init {
+        // 监听 items 变化，每次 items 更新就重新计算完成天数（问题3修复）
+        viewModelScope.launch {
+            items.collect { list ->
+                refreshCounts(list)
+            }
+        }
+    }
+
+    private suspend fun refreshCounts(list: List<Item>) {
+        val map = mutableMapOf<Long, Int>()
+        for (item in list) {
+            map[item.id] = repo.getDatesByItemId(item.id).size
+        }
+        _completedCounts.value = map
+    }
 
     fun refreshCounts() {
-        viewModelScope.launch {
-            val map = mutableMapOf<Long, Int>()
-            items.value.forEach { item ->
-                map[item.id] = repo.getDatesByItemId(item.id).size
-            }
-            _completedCounts.value = map
-        }
+        viewModelScope.launch { refreshCounts(items.value) }
     }
 
     companion object {
