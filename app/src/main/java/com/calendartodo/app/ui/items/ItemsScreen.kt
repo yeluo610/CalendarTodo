@@ -202,13 +202,24 @@ private fun ItemCard(
                 label = { Text(if (item.isDefaultDaily) "每日默认" else "非默认", style = MaterialTheme.typography.labelSmall) }
             )
             Spacer(Modifier.width(6.dp))
-            IconButton(onClick = onDelete) {
-                Icon(Icons.Default.DeleteOutline, contentDescription = "删除", tint = MaterialTheme.colorScheme.error)
+            // 已使用事项（completedCount > 0）不能删除
+            if (completedCount > 0) {
+                Icon(
+                    Icons.Default.DeleteOutline,
+                    contentDescription = "已使用，不可删除",
+                    tint = InkBrownMuted.copy(alpha = 0.4f),
+                    modifier = Modifier.size(24.dp)
+                )
+            } else {
+                IconButton(onClick = onDelete) {
+                    Icon(Icons.Default.DeleteOutline, contentDescription = "删除", tint = MaterialTheme.colorScheme.error)
+                }
             }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ItemEditDialog(
     item: Item?,
