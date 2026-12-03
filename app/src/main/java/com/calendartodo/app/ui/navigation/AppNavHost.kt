@@ -76,16 +76,18 @@ fun AppNavHost() {
                                 selected = currentRoute == item.route,
                                 onClick = {
                                     if (currentRoute != item.route) {
+                                        val isDaily = item.route == Destinations.Daily.ROUTE
                                         // 打卡页用无参版路由（避免带 {date} 模板）
-                                        val target = if (item.route == Destinations.Daily.ROUTE)
-                                            Destinations.Daily.create() else item.route
+                                        val target = if (isDaily) Destinations.Daily.create() else item.route
                                         navController.navigate(target) {
                                             // 弹到导航图起点，避免栈堆积；保留起点状态
                                             popUpTo(navController.graph.startDestinationId) {
                                                 saveState = true
                                             }
                                             launchSingleTop = true
-                                            restoreState = true
+                                            // 打卡页不恢复旧状态（避免恢复日历跳转带来的日期），
+                                            // 其他 tab 恢复状态（保留滚动位置等）
+                                            restoreState = !isDaily
                                         }
                                     }
                                 },
