@@ -296,22 +296,18 @@ private fun TodoRow(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // 自定义勾选圈：拟物风
-            Box(
-                modifier = Modifier
-                    .size(28.dp)
-                    .clip(CircleShape)
-                    .background(
-                        if (checked) Color(item.color)
-                        else MaterialTheme.colorScheme.surfaceVariant
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                if (checked) {
-                    Icon(Icons.Default.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
-                }
-            }
-            Spacer(Modifier.width(14.dp))
+            // Material 3 规范 Checkbox：勾选色用事项颜色
+            Checkbox(
+                checked = checked,
+                onCheckedChange = { onToggle() },
+                enabled = enabled,
+                colors = CheckboxDefaults.colors(
+                    checkedColor = Color(item.color),
+                    uncheckedColor = MaterialTheme.colorScheme.outline,
+                    checkmarkColor = MaterialTheme.colorScheme.onPrimary
+                )
+            )
+            Spacer(Modifier.width(6.dp))
             Text(
                 text = item.name,
                 fontSize = 16.sp,

@@ -96,18 +96,37 @@ class DailyViewModel(
         _isEditable.value = DateUtils.isToday(date)
 
         // 加载壁纸：优先当天缓存，其次拉取必应当日壁纸，失败用最近缓存
-        val cached = wallpaperManager.getCachedFile(date)
-        if (cached != null) {
-            _wallpaperFile.value = cached.absolutePath
-        } else {
-            // 尝试下载当天壁纸
+        loadWallpaper(date)
+    }
+
+    private suspend fun loadWallpaper(date: LocalDate) {
+        val dateStr = DateUtils.format(date)
+        try {
+            val cached = wallpaperManager.getCachedFile(date)
+            if (cached != null && cached.exists() && cached.length() > 0) {
+                android.util.Log.i("DailyVM", "壁纸命中缓存: ${cached.absolutePath} (${cached.length()}B)")
+                _wallpaperFile.value = cached.absolutePath
+                return
+            }
+            // 下载必应当日壁纸
+            android.util.Log.i("DailyVM", "开始下载壁纸: $dateStr")
             val wp = wallpaperService.fetchBingDailyWallpaper(dateStr)
             if (wp != null) {
                 val file = wallpaperManager.downloadAndCache(wp.url, date)
-                _wallpaperFile.value = file?.absolutePath ?: wallpaperManager.getLatestCachedFile()?.absolutePath
+                if (file != null && file.exists() && file.length() > 0) {
+                    android.util.Log.i("DailyVM", "壁纸下载成功: ${file.absolutePath} (${file.length()}B)")
+                    _wallpaperFile.value = file.absolutePath
+                } else {
+                    android.util.Log.w("DailyVM", "壁纸下载失败，用最近缓存")
+                    _wallpaperFile.value = wallpaperManager.getLatestCachedFile()?.absolutePath
+                }
             } else {
+                android.util.Log.w("DailyVM", "必应壁纸接口失败，用最近缓存")
                 _wallpaperFile.value = wallpaperManager.getLatestCachedFile()?.absolutePath
             }
+        } catch (e: Exception) {
+            android.util.Log.e("DailyVM", "壁纸加载异常: ${e.message}")
+            _wallpaperFile.value = wallpaperManager.getLatestCachedFile()?.absolutePath
         }
     }
 
@@ -150,10 +169,10 @@ class DailyViewModel(
             val toAdd = after - before
             // 删除
             val toRemove = before - after
+            // 先确保 day_records 有该日期记录（外键约束：DayRecordItem 依赖 DayRecord.date）
+            repo.upsertDayRecord(com.calendartodo.app.data.DayRecord(date = dateStr))
             for (id in toAdd) repo.setItemCompleted(dateStr, id, true)
             for (id in toRemove) repo.setItemCompleted(dateStr, id, false)
-            // 更新元信息记录（确保 day_records 有该日期记录）
-            repo.upsertDayRecord(com.calendartodo.app.data.DayRecord(date = dateStr))
             _completedItemIds.value = after
             _isEditing.value = false
             _todayExtraItemIds.value = emptySet()

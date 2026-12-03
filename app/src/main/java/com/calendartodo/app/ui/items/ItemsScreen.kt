@@ -254,33 +254,36 @@ private fun ItemEditDialog(
                     )
                 )
                 Text("选择颜色", style = MaterialTheme.typography.bodyMedium, color = InkBrown)
-                // 颜色选择：带选中样式（问题2修复）
+                // 颜色选择：选中色块外圈高亮环（Material 规范色板样式）
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     ItemColorPalette.forEachIndexed { i, color ->
                         val isSelected = selectedColorIndex == i
                         val colorInteraction = remember { MutableInteractionSource() }
                         val colorPressed by colorInteraction.collectIsPressedAsState()
                         val colorScale by animateFloatAsState(if (colorPressed) 0.85f else 1f, tween(100), label = "color")
+                        // 选中时外圈环，未选时直接色块
                         Box(
                             modifier = Modifier
-                                .size(34.dp)
+                                .size(if (isSelected) 36.dp else 32.dp)
                                 .scale(colorScale)
                                 .clip(CircleShape)
-                                .background(color)
                                 .then(
-                                    if (isSelected) Modifier.border(3.dp, InkBrown, CircleShape)
-                                    else Modifier.border(1.dp, Color.White.copy(alpha = 0.5f), CircleShape)
+                                    if (isSelected) Modifier.border(2.dp, InkBrown, CircleShape)
+                                    else Modifier
                                 )
-                                .clickable(interactionSource = colorInteraction, indication = null) { selectedColorIndex = i }
                                 .padding(if (isSelected) 3.dp else 0.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            if (isSelected) {
-                                Icon(Icons.Default.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
-                            }
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .clip(CircleShape)
+                                    .background(color)
+                                    .clickable(interactionSource = colorInteraction, indication = null) { selectedColorIndex = i }
+                            )
                         }
                     }
                 }
