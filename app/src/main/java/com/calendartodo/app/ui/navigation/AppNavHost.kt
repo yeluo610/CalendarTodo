@@ -10,8 +10,6 @@ import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -22,14 +20,13 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.calendartodo.app.ui.calendar.CalendarScreen
-import com.calendartodo.app.ui.components.WallpaperBackground
+import com.calendartodo.app.ui.components.WarmBackground
 import com.calendartodo.app.ui.daily.DailyScreen
 import com.calendartodo.app.ui.items.ItemsScreen
 import com.calendartodo.app.ui.settings.SettingsScreen
 import com.calendartodo.app.ui.stats.IntersectionScreen
 import com.calendartodo.app.ui.stats.ItemStatsScreen
 import com.calendartodo.app.ui.stats.StatsScreen
-import com.calendartodo.app.wallpaper.WallpaperHolder
 import java.time.LocalDate
 
 private data class BottomNavItem(
@@ -54,16 +51,6 @@ fun AppNavHost() {
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route
 
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val app = context.applicationContext as android.app.Application
-    val wallpaperPath by WallpaperHolder.path.collectAsState()
-
-    // 初始化并加载今日壁纸
-    LaunchedEffect(Unit) {
-        WallpaperHolder.init(app)
-        WallpaperHolder.load(LocalDate.now())
-    }
-
     // 是否显示底部导航（详情页隐藏）
     val showBottomBar = currentRoute in setOf(
         Destinations.Daily.ROUTE,
@@ -74,8 +61,8 @@ fun AppNavHost() {
     )
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // 全屏壁纸背景（覆盖整个屏幕，含底部导航栏区域）
-        WallpaperBackground(wallpaperPath = wallpaperPath)
+        // 全屏暖色渐变背景
+        WarmBackground()
 
         Scaffold(
             containerColor = Color.Transparent,

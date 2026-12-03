@@ -67,11 +67,6 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
 
-    // Coil 图片加载（壁纸）
-    implementation(libs.coil.compose)
-    // OkHttp 网络请求（壁纸下载）
-    implementation(libs.okhttp)
-
     // Kotlin 序列化（数据备份 JSON）
     implementation(libs.kotlinx.serialization.json)
     // 协程

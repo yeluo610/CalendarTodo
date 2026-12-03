@@ -9,7 +9,6 @@ import com.calendartodo.app.data.AppRepository
 import com.calendartodo.app.data.Item
 import com.calendartodo.app.util.AndroidViewModelFactory
 import com.calendartodo.app.util.DateUtils
-import com.calendartodo.app.wallpaper.WallpaperHolder
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -86,13 +85,6 @@ class DailyViewModel(
 
         // 可编辑状态：仅今天
         _isEditable.value = DateUtils.isToday(date)
-    }
-
-    /** 手动换一张壁纸（Unsplash，若有 key；否则用必应随机 idx） */
-    fun changeWallpaper() {
-        viewModelScope.launch {
-            WallpaperHolder.changeWallpaper(_selectedDate.value)
-        }
     }
 
     /** 进入编辑模式：以当前完成状态为基础 */

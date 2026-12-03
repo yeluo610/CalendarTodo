@@ -143,8 +143,7 @@ fun DailyScreen(
                     isEditing = isEditing,
                     onEdit = { viewModel.startEditing() },
                     onCancel = { viewModel.cancelEditing() },
-                    onSubmit = { viewModel.submitToday() },
-                    onChangeWallpaper = { viewModel.changeWallpaper() }
+                    onSubmit = { viewModel.submitToday() }
                 )
             }
         }
@@ -382,8 +381,7 @@ private fun BottomActions(
     isEditing: Boolean,
     onEdit: () -> Unit,
     onCancel: () -> Unit,
-    onSubmit: () -> Unit,
-    onChangeWallpaper: () -> Unit
+    onSubmit: () -> Unit
 ) {
     if (!isEditing) {
         Row(
@@ -391,7 +389,6 @@ private fun BottomActions(
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             PrimaryButton(text = "编辑今日", icon = Icons.Default.Edit, onClick = onEdit, modifier = Modifier.weight(1f))
-            SecondaryButton(icon = Icons.Default.Wallpaper, onClick = onChangeWallpaper)
         }
     } else {
         Row(

@@ -42,7 +42,6 @@ data class ItemDto(
 @Serializable
 data class DayRecordDto(
     val date: String,
-    val wallpaperUrl: String?,
     val updatedAt: Long
 )
 
@@ -77,7 +76,7 @@ class SettingsViewModel(
                 }
                 val backup = BackupData(
                     items = items.map { ItemDto(it.id, it.name, it.icon, it.color, it.isDefaultDaily, it.createdAt, it.sortOrder) },
-                    dayRecords = dayRecords.map { DayRecordDto(it.date, it.wallpaperUrl, it.updatedAt) },
+                    dayRecords = dayRecords.map { DayRecordDto(it.date, it.updatedAt) },
                     dayRecordItems = dayRecordItems
                 )
                 val jsonStr = json.encodeToString(BackupData.serializer(), backup)
@@ -106,7 +105,7 @@ class SettingsViewModel(
                 }
                 // 导入每日记录
                 for (dto in backup.dayRecords) {
-                    repo.upsertDayRecord(DayRecord(dto.date, dto.wallpaperUrl, dto.updatedAt))
+                    repo.upsertDayRecord(DayRecord(dto.date, dto.updatedAt))
                 }
                 // 导入完成条目
                 for (dto in backup.dayRecordItems) {
