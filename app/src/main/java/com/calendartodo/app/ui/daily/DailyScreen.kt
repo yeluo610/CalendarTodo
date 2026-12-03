@@ -75,9 +75,14 @@ fun DailyScreen(
         LunarUtils.solarToLunar(selectedDate)
     }
 
-    val displayItems by remember(allItems, todayExtraItemIds) {
+    val displayItems by remember(allItems, todayExtraItemIds, completedItemIds) {
         derivedStateOf {
-            allItems.filter { it.isDefaultDaily || todayExtraItemIds.contains(it.id) }
+            // 显示：默认事项 + 当天额外添加的 + 当天已完成的事项（非默认事项提交后仍需显示）
+            allItems.filter {
+                it.isDefaultDaily ||
+                todayExtraItemIds.contains(it.id) ||
+                completedItemIds.contains(it.id)
+            }
         }
     }
 
