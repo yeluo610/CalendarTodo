@@ -38,6 +38,7 @@ fun ItemStatsScreen(
     val longestStreak by viewModel.longestStreak.collectAsState()
 
     Scaffold(
+        containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
                 title = { Text(itemName) },
@@ -47,7 +48,7 @@ fun ItemStatsScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer
+                    containerColor = Color.Transparent
                 )
             )
         }

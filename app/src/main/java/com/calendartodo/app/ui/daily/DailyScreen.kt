@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.calendartodo.app.data.Item
-import com.calendartodo.app.ui.components.WallpaperBackground
 import com.calendartodo.app.ui.components.neumorphicCard
 import com.calendartodo.app.ui.theme.CardWarm
 import com.calendartodo.app.ui.theme.InkBrown
@@ -69,7 +68,6 @@ fun DailyScreen(
     val editingItemIds by viewModel.editingItemIds.collectAsState()
     val isEditing by viewModel.isEditing.collectAsState()
     val todayExtraItemIds by viewModel.todayExtraItemIds.collectAsState()
-    val wallpaperFile by viewModel.wallpaperFile.collectAsState()
     val isEditable by viewModel.isEditable.collectAsState()
 
     val today = DateUtils.today()
@@ -87,9 +85,6 @@ fun DailyScreen(
     var showDatePicker by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // 淡化壁纸背景
-        WallpaperBackground(wallpaperPath = wallpaperFile)
-
         Column(
             modifier = Modifier
                 .fillMaxSize()

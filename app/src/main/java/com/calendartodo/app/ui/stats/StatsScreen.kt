@@ -29,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.calendartodo.app.data.Item
-import com.calendartodo.app.ui.components.WallpaperBackground
 import com.calendartodo.app.ui.components.neumorphicCard
 import com.calendartodo.app.ui.theme.InkBrown
 import com.calendartodo.app.ui.theme.InkBrownLight
@@ -49,32 +48,29 @@ fun StatsScreen(
 
     val selectedIds = remember { mutableStateListOf<Long>() }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        WallpaperBackground(wallpaperPath = null)
-
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    title = { Text("事项统计", color = InkBrown) },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("事项统计", color = InkBrown) },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
+            )
+        },
+        floatingActionButton = {
+            AnimatedVisibility(
+                visible = selectedIds.size >= 2,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                ExtendedFloatingActionButton(
+                    onClick = { onShowIntersection(selectedIds.toList()) },
+                    icon = { Icon(Icons.Default.CompareArrows, contentDescription = null) },
+                    text = { Text("查看交集 (${selectedIds.size})") },
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 )
-            },
-            floatingActionButton = {
-                AnimatedVisibility(
-                    visible = selectedIds.size >= 2,
-                    enter = fadeIn(),
-                    exit = fadeOut()
-                ) {
-                    ExtendedFloatingActionButton(
-                        onClick = { onShowIntersection(selectedIds.toList()) },
-                        icon = { Icon(Icons.Default.CompareArrows, contentDescription = null) },
-                        text = { Text("查看交集 (${selectedIds.size})") },
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    )
-                }
-            },
-            containerColor = Color.Transparent
+            }
+        },
+        containerColor = Color.Transparent
         ) { padding ->
             LazyColumn(
                 modifier = Modifier
@@ -120,7 +116,6 @@ fun StatsScreen(
             }
         }
     }
-}
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable

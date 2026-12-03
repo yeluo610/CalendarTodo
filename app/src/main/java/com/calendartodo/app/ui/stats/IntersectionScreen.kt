@@ -39,6 +39,7 @@ fun IntersectionScreen(
     val displaySet = displayDates.toSet()
 
     Scaffold(
+        containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
                 title = { Text("${selectedItems.size} 事项 · ${mode.label}") },
@@ -48,7 +49,7 @@ fun IntersectionScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer
+                    containerColor = Color.Transparent
                 )
             )
         }

@@ -7,11 +7,8 @@ import com.calendartodo.app.data.AppDatabase
 import com.calendartodo.app.data.AppRepository
 import com.calendartodo.app.data.Item
 import com.calendartodo.app.util.AndroidViewModelFactory
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -26,10 +23,6 @@ class ItemsViewModel(
     /** 缓存每个事项的完成天数 */
     private val _completedCounts = mutableMapOf<Long, Int>()
     fun completedCount(itemId: Long): Int = _completedCounts[itemId] ?: 0
-
-    /** 错误事件（如重名），UI 用 Snackbar 展示 */
-    private val _errorEvent = MutableSharedFlow<String>(extraBufferCapacity = 4)
-    val errorEvent: SharedFlow<String> = _errorEvent.asSharedFlow()
 
     /** 刷新所有事项的完成天数 */
     fun refreshCounts() {
@@ -47,9 +40,7 @@ class ItemsViewModel(
         viewModelScope.launch {
             val trimmed = name.trim()
             if (repo.getItemByName(trimmed) != null) {
-                val msg = "事项名称「$trimmed」已存在，请换一个"
-                _errorEvent.emit(msg)
-                onResult(false, msg)
+                onResult(false, "事项名称「$trimmed」已存在，请换一个")
                 return@launch
             }
             val sortOrder = (items.value.maxOfOrNull { it.sortOrder } ?: 0) + 1
@@ -71,9 +62,7 @@ class ItemsViewModel(
             // 查重：排除自己
             val exist = repo.getItemByName(trimmed)
             if (exist != null && exist.id != item.id) {
-                val msg = "事项名称「$trimmed」已存在，请换一个"
-                _errorEvent.emit(msg)
-                onResult(false, msg)
+                onResult(false, "事项名称「$trimmed」已存在，请换一个")
                 return@launch
             }
             repo.updateItem(item)

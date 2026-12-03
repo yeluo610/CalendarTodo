@@ -9,8 +9,7 @@ import com.calendartodo.app.data.AppRepository
 import com.calendartodo.app.data.Item
 import com.calendartodo.app.util.AndroidViewModelFactory
 import com.calendartodo.app.util.DateUtils
-import com.calendartodo.app.wallpaper.WallpaperManager
-import com.calendartodo.app.wallpaper.WallpaperService
+import com.calendartodo.app.wallpaper.WallpaperHolder
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -64,13 +63,6 @@ class DailyViewModel(
     private val _todayExtraItemIds = MutableStateFlow<Set<Long>>(emptySet())
     val todayExtraItemIds: StateFlow<Set<Long>> = _todayExtraItemIds.asStateFlow()
 
-    /** 壁纸文件路径（本地缓存文件，可为 null 用默认图） */
-    private val _wallpaperFile = MutableStateFlow<String?>(null)
-    val wallpaperFile: StateFlow<String?> = _wallpaperFile.asStateFlow()
-
-    private val wallpaperService = WallpaperService()
-    private val wallpaperManager = WallpaperManager(app)
-
     init {
         // 监听日期变化，加载当天数据
         viewModelScope.launch {
@@ -86,7 +78,7 @@ class DailyViewModel(
         _todayExtraItemIds.value = emptySet()
     }
 
-    /** 加载某天的数据：完成事项、壁纸 */
+    /** 加载某天的数据：完成事项 */
     private suspend fun loadDateData(date: LocalDate) {
         val dateStr = DateUtils.format(date)
         val completed = repo.getDayRecordItems(dateStr).map { it.itemId }.toSet()
@@ -94,39 +86,12 @@ class DailyViewModel(
 
         // 可编辑状态：仅今天
         _isEditable.value = DateUtils.isToday(date)
-
-        // 加载壁纸：优先当天缓存，其次拉取必应当日壁纸，失败用最近缓存
-        loadWallpaper(date)
     }
 
-    private suspend fun loadWallpaper(date: LocalDate) {
-        val dateStr = DateUtils.format(date)
-        try {
-            val cached = wallpaperManager.getCachedFile(date)
-            if (cached != null && cached.exists() && cached.length() > 0) {
-                android.util.Log.i("DailyVM", "壁纸命中缓存: ${cached.absolutePath} (${cached.length()}B)")
-                _wallpaperFile.value = cached.absolutePath
-                return
-            }
-            // 下载必应当日壁纸
-            android.util.Log.i("DailyVM", "开始下载壁纸: $dateStr")
-            val wp = wallpaperService.fetchBingDailyWallpaper(dateStr)
-            if (wp != null) {
-                val file = wallpaperManager.downloadAndCache(wp.url, date)
-                if (file != null && file.exists() && file.length() > 0) {
-                    android.util.Log.i("DailyVM", "壁纸下载成功: ${file.absolutePath} (${file.length()}B)")
-                    _wallpaperFile.value = file.absolutePath
-                } else {
-                    android.util.Log.w("DailyVM", "壁纸下载失败，用最近缓存")
-                    _wallpaperFile.value = wallpaperManager.getLatestCachedFile()?.absolutePath
-                }
-            } else {
-                android.util.Log.w("DailyVM", "必应壁纸接口失败，用最近缓存")
-                _wallpaperFile.value = wallpaperManager.getLatestCachedFile()?.absolutePath
-            }
-        } catch (e: Exception) {
-            android.util.Log.e("DailyVM", "壁纸加载异常: ${e.message}")
-            _wallpaperFile.value = wallpaperManager.getLatestCachedFile()?.absolutePath
+    /** 手动换一张壁纸（Unsplash，若有 key；否则用必应随机 idx） */
+    fun changeWallpaper() {
+        viewModelScope.launch {
+            WallpaperHolder.changeWallpaper(_selectedDate.value)
         }
     }
 
@@ -176,21 +141,6 @@ class DailyViewModel(
             _completedItemIds.value = after
             _isEditing.value = false
             _todayExtraItemIds.value = emptySet()
-        }
-    }
-
-    /** 手动换一张壁纸（Unsplash，若有 key；否则用必应随机 idx） */
-    fun changeWallpaper() {
-        viewModelScope.launch {
-            val date = _selectedDate.value
-            val dateStr = DateUtils.format(date)
-            // 先尝试 Unsplash
-            val wp = wallpaperService.fetchUnsplashWallpaper("nature", dateStr)
-                ?: wallpaperService.fetchBingDailyWallpaper(dateStr)
-            if (wp != null) {
-                val file = wallpaperManager.downloadAndCache(wp.url, date)
-                _wallpaperFile.value = file?.absolutePath ?: _wallpaperFile.value
-            }
         }
     }
 

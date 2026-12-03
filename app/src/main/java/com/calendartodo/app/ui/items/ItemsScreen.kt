@@ -28,7 +28,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.calendartodo.app.data.Item
-import com.calendartodo.app.ui.components.WallpaperBackground
 import com.calendartodo.app.ui.components.neumorphicCard
 import com.calendartodo.app.ui.theme.InkBrown
 import com.calendartodo.app.ui.theme.InkBrownLight
@@ -49,67 +48,57 @@ fun ItemsScreen(
     var showAddDialog by remember { mutableStateOf(false) }
     var editingItem by remember { mutableStateOf<Item?>(null) }
     var deletingItem by remember { mutableStateOf<Item?>(null) }
-    val snackbarHostState = remember { SnackbarHostState() }
+    var addErrorMsg by remember { mutableStateOf("") }
+    var editErrorMsg by remember { mutableStateOf("") }
 
-    LaunchedEffect(Unit) {
-        viewModel.errorEvent.collect { msg ->
-            snackbarHostState.showSnackbar(msg)
-        }
-    }
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        WallpaperBackground(wallpaperPath = null)
-
-        Scaffold(
-            snackbarHost = { SnackbarHost(snackbarHostState) },
-            topBar = {
-                TopAppBar(
-                    title = { Text("事项集合", color = InkBrown) },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color.Transparent
-                    )
+    Scaffold(
+        containerColor = Color.Transparent,
+        topBar = {
+            TopAppBar(
+                title = { Text("事项集合", color = InkBrown) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent
                 )
-            },
-            floatingActionButton = {
-                FloatingActionButton(
-                    onClick = { showAddDialog = true },
-                    shape = CircleShape,
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = "新建事项")
-                }
-            },
-            containerColor = Color.Transparent
-        ) { padding ->
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .padding(horizontal = 20.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+            )
+        },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = { showAddDialog = true },
+                shape = CircleShape,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
-                if (items.isEmpty()) {
-                    item {
-                        Box(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 60.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text("还没有事项，点右下角 + 创建一个吧", color = InkBrownMuted)
-                        }
+                Icon(Icons.Default.Add, contentDescription = "新建事项")
+            }
+        }
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(horizontal = 20.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            if (items.isEmpty()) {
+                item {
+                    Box(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 60.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("还没有事项，点右下角 + 创建一个吧", color = InkBrownMuted)
                     }
                 }
-                items(items, key = { it.id }) { item ->
-                    ItemCard(
-                        item = item,
-                        completedCount = viewModel.completedCount(item.id),
-                        onEdit = { editingItem = item },
-                        onDelete = { deletingItem = item },
-                        onToggleDefault = {
-                            viewModel.updateItem(item.copy(isDefaultDaily = !item.isDefaultDaily)) { _, _ -> }
-                        }
-                    )
-                }
+            }
+            items(items, key = { it.id }) { item ->
+                ItemCard(
+                    item = item,
+                    completedCount = viewModel.completedCount(item.id),
+                    onEdit = { editingItem = item },
+                    onDelete = { deletingItem = item },
+                    onToggleDefault = {
+                        viewModel.updateItem(item.copy(isDefaultDaily = !item.isDefaultDaily)) { _, _ -> }
+                    }
+                )
             }
         }
     }
@@ -117,23 +106,41 @@ fun ItemsScreen(
     if (showAddDialog) {
         ItemEditDialog(
             item = null,
+            errorMsg = addErrorMsg,
             onConfirm = { name, color, isDefault ->
                 viewModel.addItem(name, color, isDefault) { ok, msg ->
-                    if (ok) showAddDialog = false
+                    if (ok) {
+                        showAddDialog = false
+                        addErrorMsg = ""
+                    } else {
+                        addErrorMsg = msg
+                    }
                 }
             },
-            onDismiss = { showAddDialog = false }
+            onDismiss = {
+                showAddDialog = false
+                addErrorMsg = ""
+            }
         )
     }
     editingItem?.let { item ->
         ItemEditDialog(
             item = item,
+            errorMsg = editErrorMsg,
             onConfirm = { name, color, isDefault ->
                 viewModel.updateItem(item.copy(name = name, color = color, isDefaultDaily = isDefault)) { ok, msg ->
-                    if (ok) editingItem = null
+                    if (ok) {
+                        editingItem = null
+                        editErrorMsg = ""
+                    } else {
+                        editErrorMsg = msg
+                    }
                 }
             },
-            onDismiss = { editingItem = null }
+            onDismiss = {
+                editingItem = null
+                editErrorMsg = ""
+            }
         )
     }
     // 删除确认框（问题5：删除前确认，并提示会删除相关打卡记录）
@@ -233,6 +240,7 @@ private fun ItemCard(
 @Composable
 private fun ItemEditDialog(
     item: Item?,
+    errorMsg: String,
     onConfirm: (name: String, color: Int, isDefault: Boolean) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -257,6 +265,12 @@ private fun ItemEditDialog(
                     onValueChange = { name = it },
                     label = { Text("事项名称") },
                     singleLine = true,
+                    isError = errorMsg.isNotBlank(),
+                    supportingText = {
+                        if (errorMsg.isNotBlank()) {
+                            Text(errorMsg, color = MaterialTheme.colorScheme.error)
+                        }
+                    },
                     shape = RoundedCornerShape(14.dp),
                     colors = TextFieldDefaults.outlinedTextFieldColors(
                         focusedBorderColor = MaterialTheme.colorScheme.primary,
