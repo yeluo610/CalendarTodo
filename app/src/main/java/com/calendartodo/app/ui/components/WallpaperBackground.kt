@@ -47,19 +47,18 @@ fun WallpaperBackground(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxSize()
-                    .blur(28.dp) // 高斯模糊，弱化壁纸细节
+                    .blur(8.dp) // 轻微模糊，保留壁纸画面感同时避免抢戏
             )
-            // 暖色遮罩：壁纸之上覆盖，统一氛围 + 保证可读性
-            // alpha 调淡，让模糊壁纸透出来营造氛围（太浓会把壁纸完全盖住）
+            // 暖色薄纱遮罩：统一氛围 + 保证文字可读，但壁纸清晰可见
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(
-                                CreamBg.copy(alpha = 0.45f),
-                                CreamBg.copy(alpha = 0.55f),
-                                CreamBg.copy(alpha = 0.65f)
+                                CreamBg.copy(alpha = 0.18f),
+                                CreamBg.copy(alpha = 0.25f),
+                                CreamBg.copy(alpha = 0.35f)
                             )
                         )
                     )
