@@ -43,6 +43,9 @@ fun ItemsScreen(
     val viewModel: ItemsViewModel = viewModel(factory = ItemsViewModel.factory(app))
     val items by viewModel.items.collectAsState()
 
+    // 进入页面强制刷新完成天数（打卡页提交后数据更新）
+    androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.refreshCounts() }
+
     LaunchedEffect(items) { viewModel.refreshCounts() }
 
     var showAddDialog by remember { mutableStateOf(false) }

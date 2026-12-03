@@ -7,8 +7,10 @@ import com.calendartodo.app.data.AppDatabase
 import com.calendartodo.app.data.AppRepository
 import com.calendartodo.app.data.Item
 import com.calendartodo.app.util.AndroidViewModelFactory
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -20,18 +22,21 @@ class ItemsViewModel(
     val items: StateFlow<List<Item>> = repo.observeAllItems()
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    /** 缓存每个事项的完成天数 */
-    private val _completedCounts = mutableMapOf<Long, Int>()
-    fun completedCount(itemId: Long): Int = _completedCounts[itemId] ?: 0
+    /** 每个事项的累计完成天数（StateFlow，UI 自动响应更新） */
+    private val _completedCounts = MutableStateFlow<Map<Long, Int>>(emptyMap())
+    val completedCounts: StateFlow<Map<Long, Int>> = _completedCounts.asStateFlow()
+
+    /** UI 读取单个事项完成天数 */
+    fun completedCount(itemId: Long): Int = _completedCounts.value[itemId] ?: 0
 
     /** 刷新所有事项的完成天数 */
     fun refreshCounts() {
         viewModelScope.launch {
-            _completedCounts.clear()
+            val map = mutableMapOf<Long, Int>()
             items.value.forEach { item ->
-                val cnt = repo.getDatesByItemId(item.id).size
-                _completedCounts[item.id] = cnt
+                map[item.id] = repo.getDatesByItemId(item.id).size
             }
+            _completedCounts.value = map
         }
     }
 
