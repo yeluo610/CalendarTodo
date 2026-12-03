@@ -46,6 +46,9 @@ fun StatsScreen(
     val items by viewModel.items.collectAsState()
     val completedCounts by viewModel.completedCounts.collectAsState()
 
+    // 进入页面时强制刷新完成天数（打卡页提交后 items 不变，collect 不会重新触发）
+    LaunchedEffect(Unit) { viewModel.refreshCounts() }
+
     val selectedIds = remember { mutableStateListOf<Long>() }
 
     Scaffold(
