@@ -55,7 +55,7 @@ fun ItemsScreen(
         containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
-                title = { Text("事项集合", color = InkBrown) },
+                title = { Text("事项集合", color = MaterialTheme.colorScheme.primary) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.Transparent
                 )

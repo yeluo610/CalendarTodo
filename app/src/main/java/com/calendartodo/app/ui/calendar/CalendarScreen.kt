@@ -49,7 +49,7 @@ fun CalendarScreen(
         containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
-                title = { Text(DateUtils.displayMonth(year, month)) },
+                title = { Text(DateUtils.displayMonth(year, month), color = MaterialTheme.colorScheme.primary) },
                 navigationIcon = {
                     IconButton(onClick = { viewModel.changeMonth(-1) }) {
                         Icon(Icons.Default.ChevronLeft, contentDescription = "上一月")
@@ -75,42 +75,53 @@ fun CalendarScreen(
                 .padding(padding)
                 .padding(16.dp)
         ) {
-            // 周历视图
-            Text("本周", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
-            Spacer(Modifier.height(8.dp))
-            WeekRow(weekDays, today, completionMap, defaultItemCount, onDateClick)
+            // 内容容器：统一卡片底色，与其他页面风格一致
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)
+                )
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    // 周历视图
+                    Text("本周", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.height(8.dp))
+                    WeekRow(weekDays, today, completionMap, defaultItemCount, onDateClick)
 
-            Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(16.dp))
 
-            // 月历视图
-            WeekdayHeader()
-            Spacer(Modifier.height(4.dp))
-            // 6 行 7 列网格
-            gridDays.chunked(7).forEach { week ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    week.forEach { day ->
-                        DayCell(
-                            day = day,
-                            isCurrentMonth = day.monthValue == month,
-                            isToday = day == today,
-                            today = today,
-                            completedCount = completionMap[DateUtils.format(day)],
-                            defaultCount = defaultItemCount,
-                            isRecorded = recordedDates.contains(DateUtils.format(day)),
-                            onDateClick = onDateClick,
-                            modifier = Modifier.weight(1f)
-                        )
+                    // 月历视图
+                    WeekdayHeader()
+                    Spacer(Modifier.height(4.dp))
+                    // 6 行 7 列网格
+                    gridDays.chunked(7).forEach { week ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            week.forEach { day ->
+                                DayCell(
+                                    day = day,
+                                    isCurrentMonth = day.monthValue == month,
+                                    isToday = day == today,
+                                    today = today,
+                                    completedCount = completionMap[DateUtils.format(day)],
+                                    defaultCount = defaultItemCount,
+                                    isRecorded = recordedDates.contains(DateUtils.format(day)),
+                                    onDateClick = onDateClick,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(4.dp))
                     }
-                }
-                Spacer(Modifier.height(4.dp))
-            }
 
-            Spacer(Modifier.height(8.dp))
-            // 图例
-            CalendarLegend()
+                    Spacer(Modifier.height(8.dp))
+                    // 图例
+                    CalendarLegend()
+                }
+            }
         }
     }
 }

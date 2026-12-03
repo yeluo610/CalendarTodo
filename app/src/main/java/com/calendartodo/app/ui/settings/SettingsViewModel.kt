@@ -119,6 +119,47 @@ class SettingsViewModel(
         }
     }
 
+    /**
+     * 加载示例数据：用于验证导入功能 / 体验完整效果。
+     * 生成 6 个事项 + 近 30 天随机打卡记录。
+     */
+    fun loadSampleData() {
+        viewModelScope.launch {
+            try {
+                // 示例事项（颜色用 ARGB Int，与 ItemColorPalette 对应）
+                val sampleItems = listOf(
+                    Item(name = "早起", color = 0xFFC8703C.toInt(), isDefaultDaily = true, sortOrder = 1),
+                    Item(name = "运动30分钟", color = 0xFF6B7F5C.toInt(), isDefaultDaily = true, sortOrder = 2),
+                    Item(name = "阅读", color = 0xFF8C4A4A.toInt(), isDefaultDaily = true, sortOrder = 3),
+                    Item(name = "喝水2L", color = 0xFF4A6B5C.toInt(), isDefaultDaily = true, sortOrder = 4),
+                    Item(name = "冥想", color = 0xFF7A5C3C.toInt(), isDefaultDaily = false, sortOrder = 5),
+                    Item(name = "学英语", color = 0xFFB8763E.toInt(), isDefaultDaily = false, sortOrder = 6)
+                )
+                val itemIds = sampleItems.map { repo.insertItem(it) }
+
+                // 近 30 天随机打卡（默认事项完成率高，非默认低）
+                val today = java.time.LocalDate.now()
+                var dayCount = 0
+                for (i in 0 until 30) {
+                    val date = today.minusDays(i.toLong())
+                    val dateStr = date.toString()
+                    repo.upsertDayRecord(DayRecord(date = dateStr))
+                    itemIds.forEachIndexed { idx, itemId ->
+                        // 默认事项（前4个）完成率 70~90%，非默认 25~40%
+                        val rate = if (idx < 4) 0.75 + (idx % 3) * 0.05 else 0.25 + (idx % 3) * 0.05
+                        if (Math.random() < rate) {
+                            repo.setItemCompleted(dateStr, itemId, true)
+                            dayCount++
+                        }
+                    }
+                }
+                _message.value = "示例数据加载成功：${sampleItems.size} 个事项，30 天打卡记录（共 $dayCount 条完成）"
+            } catch (e: Exception) {
+                _message.value = "示例数据加载失败：${e.message}"
+            }
+        }
+    }
+
     companion object {
         fun factory(app: Application) = AndroidViewModelFactory(app) { application ->
             val db = AppDatabase.getInstance(application)

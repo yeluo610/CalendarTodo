@@ -144,8 +144,7 @@ fun DailyScreen(
                     onEdit = { viewModel.startEditing() },
                     onCancel = { viewModel.cancelEditing() },
                     onSubmit = { viewModel.submitToday() },
-                    onChangeWallpaper = { viewModel.changeWallpaper() },
-                    onManageItems = onNavigateToItems
+                    onChangeWallpaper = { viewModel.changeWallpaper() }
                 )
             }
         }
@@ -235,7 +234,7 @@ private fun DateHeader(
                         text = "${date.monthValue}月${date.dayOfMonth}日",
                         fontSize = 28.sp,
                         fontWeight = FontWeight.Bold,
-                        color = InkBrown
+                        color = MaterialTheme.colorScheme.primary
                     )
                     Text(
                         text = "${date.year}年 · ${DateUtils.weekdayCn(date)} · 点击选日期",
@@ -384,8 +383,7 @@ private fun BottomActions(
     onEdit: () -> Unit,
     onCancel: () -> Unit,
     onSubmit: () -> Unit,
-    onChangeWallpaper: () -> Unit,
-    onManageItems: () -> Unit
+    onChangeWallpaper: () -> Unit
 ) {
     if (!isEditing) {
         Row(
@@ -394,7 +392,6 @@ private fun BottomActions(
         ) {
             PrimaryButton(text = "编辑今日", icon = Icons.Default.Edit, onClick = onEdit, modifier = Modifier.weight(1f))
             SecondaryButton(icon = Icons.Default.Wallpaper, onClick = onChangeWallpaper)
-            SecondaryButton(icon = Icons.Default.List, onClick = onManageItems)
         }
     } else {
         Row(

@@ -47,7 +47,7 @@ fun WallpaperBackground(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxSize()
-                    .blur(8.dp) // 轻微模糊，保留壁纸画面感同时避免抢戏
+                    .blur(4.dp) // 极轻微模糊，壁纸画面清晰可辨
             )
             // 暖色薄纱遮罩：统一氛围 + 保证文字可读，但壁纸清晰可见
             Box(
@@ -56,9 +56,9 @@ fun WallpaperBackground(
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(
-                                CreamBg.copy(alpha = 0.18f),
-                                CreamBg.copy(alpha = 0.25f),
-                                CreamBg.copy(alpha = 0.35f)
+                                CreamBg.copy(alpha = 0.08f),
+                                CreamBg.copy(alpha = 0.15f),
+                                CreamBg.copy(alpha = 0.22f)
                             )
                         )
                     )

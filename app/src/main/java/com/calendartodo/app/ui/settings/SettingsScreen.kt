@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.*
 import androidx.compose.ui.graphics.Color
@@ -123,6 +124,30 @@ fun SettingsScreen(
                 }
             }
 
+            // 加载示例数据（用于验证功能 / 体验效果）
+            Card {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Default.PlayArrow, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("加载示例数据", style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            "生成 6 个事项 + 近 30 天打卡记录，方便验证功能",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Button(onClick = { viewModel.loadSampleData() }) {
+                        Text("加载")
+                    }
+                }
+            }
+
             // 消息提示
             if (message != null) {
                 Spacer(Modifier.height(8.dp))
@@ -137,7 +162,7 @@ fun SettingsScreen(
 
             Spacer(Modifier.weight(1f))
             Text(
-                "CalendarTodo v1.0",
+                "每日打卡 v1.0",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth(),
