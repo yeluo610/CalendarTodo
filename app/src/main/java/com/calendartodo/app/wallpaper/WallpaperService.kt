@@ -33,16 +33,29 @@ class WallpaperService(
     suspend fun fetchBingDailyWallpaper(date: String): Wallpaper? {
         return try {
             val url = "https://cn.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1&mkt=zh-CN"
+            android.util.Log.i("WallpaperService", "请求必应: $url")
             val resp = client.newCall(Request.Builder().url(url).build()).execute()
-            if (!resp.isSuccessful) return null
-            val body = resp.body?.string() ?: return null
-            // 简易 JSON 解析，避免引入额外 JSON 库（用 OkHttp 时一般已有，这里手动取）
-            val relUrl = extractJsonString(body, "url") ?: return null
+            android.util.Log.i("WallpaperService", "响应码: ${resp.code}")
+            if (!resp.isSuccessful) {
+                android.util.Log.w("WallpaperService", "响应不成功: ${resp.code}")
+                return null
+            }
+            val body = resp.body?.string()
+            android.util.Log.i("WallpaperService", "body 长度: ${body?.length}")
+            if (body.isNullOrBlank()) {
+                android.util.Log.w("WallpaperService", "body 为空")
+                return null
+            }
+            // 简易 JSON 解析
+            val relUrl = extractJsonString(body, "url")
+            android.util.Log.i("WallpaperService", "解析到 relUrl: $relUrl")
+            if (relUrl == null) return null
             val fullUrl = "https://cn.bing.com$relUrl"
-            // 拉取高清版：将 _1366x768 替换为 _1920x1080
             val hdUrl = fullUrl.replace("_1366x768", "_1920x1080")
+            android.util.Log.i("WallpaperService", "最终 URL: $hdUrl")
             Wallpaper(hdUrl, WallpaperSource.BING, date)
         } catch (e: Exception) {
+            android.util.Log.e("WallpaperService", "异常: ${e.javaClass.simpleName}: ${e.message}")
             null
         }
     }

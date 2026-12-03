@@ -43,17 +43,31 @@ class WallpaperManager(private val context: Context) {
      */
     suspend fun downloadAndCache(url: String, date: LocalDate): File? = withContext(Dispatchers.IO) {
         return@withContext try {
-            val client = okhttp3.OkHttpClient()
+            android.util.Log.i("WallpaperMgr", "下载壁纸: $url")
+            val client = okhttp3.OkHttpClient.Builder()
+                .connectTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
+                .readTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
+                .build()
             val req = okhttp3.Request.Builder().url(url).build()
             val resp = client.newCall(req).execute()
-            if (!resp.isSuccessful) return@withContext null
-            val bytes = resp.body?.bytes() ?: return@withContext null
+            android.util.Log.i("WallpaperMgr", "下载响应码: ${resp.code}")
+            if (!resp.isSuccessful) {
+                android.util.Log.w("WallpaperMgr", "下载失败: ${resp.code}")
+                return@withContext null
+            }
+            val bytes = resp.body?.bytes()
+            android.util.Log.i("WallpaperMgr", "下载字节数: ${bytes?.size}")
+            if (bytes == null || bytes.isEmpty()) {
+                android.util.Log.w("WallpaperMgr", "下载数据为空")
+                return@withContext null
+            }
             val file = cachedFile(date)
             file.outputStream().use { it.write(bytes) }
-            // 下载完成后清理过期缓存
+            android.util.Log.i("WallpaperMgr", "保存成功: ${file.absolutePath} (${file.length()}B)")
             cleanExpired()
             file
         } catch (e: Exception) {
+            android.util.Log.e("WallpaperMgr", "下载异常: ${e.javaClass.simpleName}: ${e.message}")
             null
         }
     }
