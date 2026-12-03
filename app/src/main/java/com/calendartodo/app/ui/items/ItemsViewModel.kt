@@ -7,8 +7,11 @@ import com.calendartodo.app.data.AppDatabase
 import com.calendartodo.app.data.AppRepository
 import com.calendartodo.app.data.Item
 import com.calendartodo.app.util.AndroidViewModelFactory
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -24,6 +27,10 @@ class ItemsViewModel(
     private val _completedCounts = mutableMapOf<Long, Int>()
     fun completedCount(itemId: Long): Int = _completedCounts[itemId] ?: 0
 
+    /** 错误事件（如重名），UI 用 Snackbar 展示 */
+    private val _errorEvent = MutableSharedFlow<String>(extraBufferCapacity = 4)
+    val errorEvent: SharedFlow<String> = _errorEvent.asSharedFlow()
+
     /** 刷新所有事项的完成天数 */
     fun refreshCounts() {
         viewModelScope.launch {
@@ -35,23 +42,43 @@ class ItemsViewModel(
         }
     }
 
-    fun addItem(name: String, color: Int, isDefaultDaily: Boolean) {
-        if (name.isBlank()) return
+    fun addItem(name: String, color: Int, isDefaultDaily: Boolean, onResult: (Boolean, String) -> Unit) {
+        if (name.isBlank()) { onResult(false, "名称不能为空"); return }
         viewModelScope.launch {
+            val trimmed = name.trim()
+            if (repo.getItemByName(trimmed) != null) {
+                val msg = "事项名称「$trimmed」已存在，请换一个"
+                _errorEvent.emit(msg)
+                onResult(false, msg)
+                return@launch
+            }
             val sortOrder = (items.value.maxOfOrNull { it.sortOrder } ?: 0) + 1
             repo.insertItem(
                 Item(
-                    name = name.trim(),
+                    name = trimmed,
                     color = color,
                     isDefaultDaily = isDefaultDaily,
                     sortOrder = sortOrder
                 )
             )
+            onResult(true, "")
         }
     }
 
-    fun updateItem(item: Item) {
-        viewModelScope.launch { repo.updateItem(item) }
+    fun updateItem(item: Item, onResult: (Boolean, String) -> Unit) {
+        viewModelScope.launch {
+            val trimmed = item.name.trim()
+            // 查重：排除自己
+            val exist = repo.getItemByName(trimmed)
+            if (exist != null && exist.id != item.id) {
+                val msg = "事项名称「$trimmed」已存在，请换一个"
+                _errorEvent.emit(msg)
+                onResult(false, msg)
+                return@launch
+            }
+            repo.updateItem(item)
+            onResult(true, "")
+        }
     }
 
     fun deleteItem(item: Item) {

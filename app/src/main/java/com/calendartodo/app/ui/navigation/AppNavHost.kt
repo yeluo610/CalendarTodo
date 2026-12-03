@@ -30,8 +30,9 @@ private data class BottomNavItem(
     val icon: androidx.compose.ui.graphics.vector.ImageVector
 )
 
+// 底部导航目的地：打卡页用无参版路由
 private val bottomNavItems = listOf(
-    BottomNavItem(Destinations.Daily.route, "打卡", Icons.Default.Checklist),
+    BottomNavItem(Destinations.Daily.ROUTE, "打卡", Icons.Default.Checklist),
     BottomNavItem(Destinations.Calendar.route, "日历", Icons.Default.CalendarMonth),
     BottomNavItem(Destinations.Items.route, "事项", Icons.Default.Checklist),
     BottomNavItem(Destinations.Stats.route, "统计", Icons.Default.BarChart),
@@ -63,7 +64,10 @@ fun AppNavHost() {
                             selected = currentRoute == item.route,
                             onClick = {
                                 if (currentRoute != item.route) {
-                                    navController.navigate(item.route) {
+                                    // 打卡页用无参版路由（避免带 {date} 模板）
+                                    val target = if (item.route == Destinations.Daily.ROUTE)
+                                        Destinations.Daily.create() else item.route
+                                    navController.navigate(target) {
                                         // 弹到导航图起点，避免栈堆积；保留起点状态
                                         popUpTo(navController.graph.startDestinationId) {
                                             saveState = true
@@ -83,17 +87,29 @@ fun AppNavHost() {
     ) { padding ->
         NavHost(
             navController = navController,
-            startDestination = Destinations.Daily.route,
+            startDestination = Destinations.Daily.ROUTE,
             modifier = Modifier.padding(padding)
         ) {
-            composable(Destinations.Daily.route) {
-                DailyScreen(onNavigateToItems = { navController.navigate(Destinations.Items.route) })
+            composable(
+                route = Destinations.Daily.ROUTE,
+                arguments = listOf(navArgument("date") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                })
+            ) { backStackEntry ->
+                val dateStr = backStackEntry.arguments?.getString("date")
+                val initialDate = dateStr?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() }
+                DailyScreen(
+                    initialDate = initialDate,
+                    onNavigateToItems = { navController.navigate(Destinations.Items.route) }
+                )
             }
             composable(Destinations.Calendar.route) {
                 CalendarScreen(onDateClick = { date ->
-                    // 点击日历日期：跳到首页对应日期（首页内部处理日期切换）
-                    navController.navigate(Destinations.Daily.route) {
-                        popUpTo(Destinations.Daily.route) { inclusive = false }
+                    // 点击日历日期：跳到首页并带上该日期
+                    navController.navigate(Destinations.Daily.create(date.toString())) {
+                        popUpTo(Destinations.Daily.ROUTE) { inclusive = false }
                         launchSingleTop = true
                     }
                 })

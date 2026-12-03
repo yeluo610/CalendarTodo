@@ -20,6 +20,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.*
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,11 +51,17 @@ import java.time.LocalDate
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DailyScreen(
+    initialDate: LocalDate? = null,
     onNavigateToItems: () -> Unit = {}
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val app = context.applicationContext as android.app.Application
     val viewModel: DailyViewModel = viewModel(factory = DailyViewModel.factory(app))
+
+    // 进入页面时跳到指定日期（来自日历点击）
+    LaunchedEffect(initialDate) {
+        if (initialDate != null) viewModel.selectDate(initialDate)
+    }
 
     val selectedDate by viewModel.selectedDate.collectAsState()
     val allItems by viewModel.allItems.collectAsState()
@@ -75,6 +84,7 @@ fun DailyScreen(
     }
 
     var showAddDialog by remember { mutableStateOf(false) }
+    var showDatePicker by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize()) {
         // 淡化壁纸背景
@@ -93,7 +103,8 @@ fun DailyScreen(
                 isToday = selectedDate == today,
                 onPrev = { viewModel.selectDate(selectedDate.minusDays(1)) },
                 onNext = { viewModel.selectDate(selectedDate.plusDays(1)) },
-                onToday = { viewModel.selectDate(today) }
+                onToday = { viewModel.selectDate(today) },
+                onPickDate = { showDatePicker = true }
             )
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -160,6 +171,30 @@ fun DailyScreen(
             onDismiss = { showAddDialog = false }
         )
     }
+
+    // 日期选择器：直接跳任意日期，避免一天天翻
+    if (showDatePicker) {
+        val datePickerState = rememberDatePickerState(
+            initialSelectedDateMillis = selectedDate.toEpochDay() * 24L * 60L * 60L * 1000L
+        )
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    datePickerState.selectedDateMillis?.let { millis ->
+                        val days = millis / (24L * 60L * 60L * 1000L)
+                        viewModel.selectDate(LocalDate.ofEpochDay(days))
+                    }
+                    showDatePicker = false
+                }) { Text("确定") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePicker = false }) { Text("取消") }
+            }
+        ) {
+            DatePicker(state = datePickerState)
+        }
+    }
 }
 
 @Composable
@@ -170,7 +205,8 @@ private fun DateHeader(
     isToday: Boolean,
     onPrev: () -> Unit,
     onNext: () -> Unit,
-    onToday: () -> Unit
+    onToday: () -> Unit,
+    onPickDate: () -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -193,7 +229,11 @@ private fun DateHeader(
             ) {
                 CircleIconButton(icon = Icons.Default.ChevronLeft, onClick = onPrev)
                 Column(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { onPickDate() }
+                        .padding(vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
@@ -203,8 +243,8 @@ private fun DateHeader(
                         color = InkBrown
                     )
                     Text(
-                        text = "${date.year}年 · ${DateUtils.weekdayCn(date)}",
-                        fontSize = 14.sp,
+                        text = "${date.year}年 · ${DateUtils.weekdayCn(date)} · 点击选日期",
+                        fontSize = 13.sp,
                         color = InkBrownLight
                     )
                 }

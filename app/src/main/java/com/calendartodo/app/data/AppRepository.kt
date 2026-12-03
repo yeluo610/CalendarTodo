@@ -16,6 +16,7 @@ class AppRepository(
     fun observeDefaultDailyItems(): Flow<List<Item>> = itemDao.observeDefaultDaily()
     suspend fun getAllItems(): List<Item> = itemDao.getAll()
     suspend fun getItemById(id: Long): Item? = itemDao.getById(id)
+    suspend fun getItemByName(name: String): Item? = itemDao.getByName(name.trim())
     suspend fun insertItem(item: Item): Long = itemDao.insert(item)
     suspend fun updateItem(item: Item) = itemDao.update(item)
     suspend fun deleteItem(item: Item) = itemDao.delete(item)

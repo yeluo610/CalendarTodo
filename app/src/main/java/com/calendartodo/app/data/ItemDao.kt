@@ -26,6 +26,9 @@ interface ItemDao {
     @Query("SELECT * FROM items WHERE id = :id")
     suspend fun getById(id: Long): Item?
 
+    @Query("SELECT * FROM items WHERE name = :name LIMIT 1")
+    suspend fun getByName(name: String): Item?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: Item): Long
 

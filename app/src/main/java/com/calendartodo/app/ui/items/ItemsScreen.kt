@@ -49,11 +49,19 @@ fun ItemsScreen(
     var showAddDialog by remember { mutableStateOf(false) }
     var editingItem by remember { mutableStateOf<Item?>(null) }
     var deletingItem by remember { mutableStateOf<Item?>(null) }
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(Unit) {
+        viewModel.errorEvent.collect { msg ->
+            snackbarHostState.showSnackbar(msg)
+        }
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         WallpaperBackground(wallpaperPath = null)
 
         Scaffold(
+            snackbarHost = { SnackbarHost(snackbarHostState) },
             topBar = {
                 TopAppBar(
                     title = { Text("事项集合", color = InkBrown) },
@@ -98,7 +106,7 @@ fun ItemsScreen(
                         onEdit = { editingItem = item },
                         onDelete = { deletingItem = item },
                         onToggleDefault = {
-                            viewModel.updateItem(item.copy(isDefaultDaily = !item.isDefaultDaily))
+                            viewModel.updateItem(item.copy(isDefaultDaily = !item.isDefaultDaily)) { _, _ -> }
                         }
                     )
                 }
@@ -110,8 +118,9 @@ fun ItemsScreen(
         ItemEditDialog(
             item = null,
             onConfirm = { name, color, isDefault ->
-                viewModel.addItem(name, color, isDefault)
-                showAddDialog = false
+                viewModel.addItem(name, color, isDefault) { ok, msg ->
+                    if (ok) showAddDialog = false
+                }
             },
             onDismiss = { showAddDialog = false }
         )
@@ -120,8 +129,9 @@ fun ItemsScreen(
         ItemEditDialog(
             item = item,
             onConfirm = { name, color, isDefault ->
-                viewModel.updateItem(item.copy(name = name, color = color, isDefaultDaily = isDefault))
-                editingItem = null
+                viewModel.updateItem(item.copy(name = name, color = color, isDefaultDaily = isDefault)) { ok, msg ->
+                    if (ok) editingItem = null
+                }
             },
             onDismiss = { editingItem = null }
         )
