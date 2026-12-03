@@ -288,9 +288,8 @@ private fun TodoRow(
                 else Modifier
             ),
         shape = RoundedCornerShape(18.dp),
-        color = if (checked) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-                else MaterialTheme.colorScheme.surface,
-        shadowElevation = if (checked) 4.dp else 2.dp
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 2.dp
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
@@ -311,8 +310,8 @@ private fun TodoRow(
             Text(
                 text = item.name,
                 fontSize = 16.sp,
-                color = if (checked) InkBrown else InkBrownLight,
-                fontWeight = if (checked) FontWeight.Medium else FontWeight.Normal
+                color = InkBrown,
+                fontWeight = FontWeight.Medium
             )
         }
     }

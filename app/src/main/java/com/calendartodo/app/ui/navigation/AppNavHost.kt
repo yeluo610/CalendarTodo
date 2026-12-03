@@ -64,7 +64,10 @@ fun AppNavHost() {
                             onClick = {
                                 if (currentRoute != item.route) {
                                     navController.navigate(item.route) {
-                                        popUpTo(Destinations.Daily.route) { saveState = true }
+                                        // 弹到导航图起点，避免栈堆积；保留起点状态
+                                        popUpTo(navController.graph.startDestinationId) {
+                                            saveState = true
+                                        }
                                         launchSingleTop = true
                                         restoreState = true
                                     }

@@ -254,7 +254,7 @@ private fun ItemEditDialog(
                     )
                 )
                 Text("选择颜色", style = MaterialTheme.typography.bodyMedium, color = InkBrown)
-                // 颜色选择：选中色块外圈高亮环（Material 规范色板样式）
+                // 颜色选择：选中色块内部白色对勾（标准色板样式，干净）
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -263,27 +263,19 @@ private fun ItemEditDialog(
                         val isSelected = selectedColorIndex == i
                         val colorInteraction = remember { MutableInteractionSource() }
                         val colorPressed by colorInteraction.collectIsPressedAsState()
-                        val colorScale by animateFloatAsState(if (colorPressed) 0.85f else 1f, tween(100), label = "color")
-                        // 选中时外圈环，未选时直接色块
+                        val colorScale by animateFloatAsState(if (colorPressed) 0.88f else 1f, tween(100), label = "color")
                         Box(
                             modifier = Modifier
-                                .size(if (isSelected) 36.dp else 32.dp)
+                                .size(32.dp)
                                 .scale(colorScale)
                                 .clip(CircleShape)
-                                .then(
-                                    if (isSelected) Modifier.border(2.dp, InkBrown, CircleShape)
-                                    else Modifier
-                                )
-                                .padding(if (isSelected) 3.dp else 0.dp),
+                                .background(color)
+                                .clickable(interactionSource = colorInteraction, indication = null) { selectedColorIndex = i },
                             contentAlignment = Alignment.Center
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .clip(CircleShape)
-                                    .background(color)
-                                    .clickable(interactionSource = colorInteraction, indication = null) { selectedColorIndex = i }
-                            )
+                            if (isSelected) {
+                                Icon(Icons.Default.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                            }
                         }
                     }
                 }
