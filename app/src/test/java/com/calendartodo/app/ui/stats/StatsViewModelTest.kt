@@ -22,7 +22,9 @@ import com.calendartodo.app.data.Item
 import com.calendartodo.app.util.DateUtils
 
 /**
- * StatsViewModel 测试（runBlocking 等待异步）
+ * StatsViewModel 测试（runBlocking 等待异步）。
+ *
+ * 验证 completedCounts 是响应式 Flow：DB 打卡变更自动推送最新计数。
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], manifest = Config.NONE)
@@ -49,6 +51,7 @@ class StatsViewModelTest {
 
     private suspend fun awaitAsync() { delay(300) }
 
+    /** 多事项不同天数，completedCounts 正确 */
     @Test
     fun testCompletedCountsMultipleItems() = runBlocking {
         val item1Id = repo.insertItem(Item(name = "早起", color = 0, sortOrder = 1))
@@ -67,19 +70,16 @@ class StatsViewModelTest {
 
         val vm = StatsViewModel(app, repo)
         awaitAsync()
-        vm.refreshCounts()
-        awaitAsync()
-
-        assertEquals("item1 应3天", 3, vm.completedCounts.value[item1Id])
-        assertEquals("item2 应2天", 2, vm.completedCounts.value[item2Id])
-        assertEquals("item3 应1天", 1, vm.completedCounts.value[item3Id])
+        assertEquals("item1应3天", 3, vm.completedCounts.value[item1Id])
+        assertEquals("item2应2天", 2, vm.completedCounts.value[item2Id])
+        assertEquals("item3应1天", 1, vm.completedCounts.value[item3Id])
     }
 
+    /** 响应式：打卡后 completedCounts 自动更新 */
     @Test
-    fun testRefreshCounts() = runBlocking {
+    fun testReactiveAfterCheckin() = runBlocking {
         val item1Id = repo.insertItem(Item(name = "早起", color = 0, sortOrder = 1))
         val item2Id = repo.insertItem(Item(name = "运动", color = 0, sortOrder = 2))
-
         val vm = StatsViewModel(app, repo)
         awaitAsync()
         assertEquals(0, vm.completedCounts.value[item1Id] ?: 0)
@@ -88,28 +88,24 @@ class StatsViewModelTest {
         repo.upsertDayRecord(DayRecord(date = today))
         repo.setItemCompleted(today, item1Id, true)
         repo.setItemCompleted(today, item2Id, true)
-
-        vm.refreshCounts()
         awaitAsync()
-        assertEquals("item1 应1天", 1, vm.completedCounts.value[item1Id])
-        assertEquals("item2 应1天", 1, vm.completedCounts.value[item2Id])
+        assertEquals("item1应1天", 1, vm.completedCounts.value[item1Id])
+        assertEquals("item2应1天", 1, vm.completedCounts.value[item2Id])
     }
 
+    /** 响应式：取消后计数减少 */
     @Test
-    fun testAfterUncheck() = runBlocking {
+    fun testReactiveAfterUncheck() = runBlocking {
         val item1Id = repo.insertItem(Item(name = "早起", color = 0, sortOrder = 1))
         val vm = StatsViewModel(app, repo)
         awaitAsync()
-
         val today = DateUtils.todayStr()
         repo.upsertDayRecord(DayRecord(date = today))
         repo.setItemCompleted(today, item1Id, true)
-        vm.refreshCounts()
         awaitAsync()
         assertEquals(1, vm.completedCounts.value[item1Id])
 
         repo.setItemCompleted(today, item1Id, false)
-        vm.refreshCounts()
         awaitAsync()
         assertEquals("取消后应0天", 0, vm.completedCounts.value[item1Id])
     }

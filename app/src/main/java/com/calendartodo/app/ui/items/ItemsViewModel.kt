@@ -7,10 +7,9 @@ import com.calendartodo.app.data.AppDatabase
 import com.calendartodo.app.data.AppRepository
 import com.calendartodo.app.data.Item
 import com.calendartodo.app.util.AndroidViewModelFactory
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -22,23 +21,20 @@ class ItemsViewModel(
     val items: StateFlow<List<Item>> = repo.observeAllItems()
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    /** 每个事项的累计完成天数（StateFlow，UI 自动响应更新） */
-    private val _completedCounts = MutableStateFlow<Map<Long, Int>>(emptyMap())
-    val completedCounts: StateFlow<Map<Long, Int>> = _completedCounts.asStateFlow()
+    /**
+     * 每个事项的累计完成天数（响应式）。
+     * 由 items 流 + DB 完成计数流 combine 而成：
+     * 任何打卡记录变更都会自动推送最新计数，UI 订阅后自动重组，无需手动 refresh。
+     * 缺少打卡记录的事项补 0。
+     */
+    val completedCounts: StateFlow<Map<Long, Int>> =
+        combine(items, repo.observeItemCounts()) { list, counts ->
+            val m = counts.associate { it.itemId to it.cnt }
+            list.associate { it.id to (m[it.id] ?: 0) }
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     /** UI 读取单个事项完成天数 */
-    fun completedCount(itemId: Long): Int = _completedCounts.value[itemId] ?: 0
-
-    /** 刷新所有事项的完成天数 */
-    fun refreshCounts() {
-        viewModelScope.launch {
-            val map = mutableMapOf<Long, Int>()
-            items.value.forEach { item ->
-                map[item.id] = repo.getDatesByItemId(item.id).size
-            }
-            _completedCounts.value = map
-        }
-    }
+    fun completedCount(itemId: Long): Int = completedCounts.value[itemId] ?: 0
 
     fun addItem(name: String, color: Int, isDefaultDaily: Boolean, onResult: (Boolean, String) -> Unit) {
         if (name.isBlank()) { onResult(false, "名称不能为空"); return }

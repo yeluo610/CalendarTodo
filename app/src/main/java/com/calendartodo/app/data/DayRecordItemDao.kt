@@ -78,4 +78,17 @@ interface DayRecordItemDao {
      */
     @Query("SELECT DISTINCT date FROM day_record_items ORDER BY date ASC")
     suspend fun getAllRecordedDates(): List<String>
+
+    /**
+     * 响应式：每个事项的累计完成天数。
+     * 任何打卡记录变更都会自动推送最新计数，无需手动 refresh。
+     * 返回 (itemId, cnt) 投影列表。
+     */
+    @Query("SELECT itemId, COUNT(DISTINCT date) AS cnt FROM day_record_items GROUP BY itemId")
+    fun observeItemCounts(): Flow<List<ItemCount>>
 }
+
+/**
+ * 事项完成计数投影（itemId -> 完成天数）
+ */
+data class ItemCount(val itemId: Long, val cnt: Int)

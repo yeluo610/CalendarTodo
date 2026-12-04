@@ -1,5 +1,7 @@
 package com.calendartodo.app.data
 
+import com.calendartodo.app.data.DayRecordItemDao
+import com.calendartodo.app.data.ItemCount
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -24,7 +26,12 @@ class AppRepository(
     // ===== 每日记录 =====
     fun observeDayRecord(date: String): Flow<DayRecord?> = dayRecordDao.observeByDate(date)
     suspend fun getDayRecord(date: String): DayRecord? = dayRecordDao.getByDate(date)
-    suspend fun upsertDayRecord(record: DayRecord) = dayRecordDao.upsert(record)
+    suspend fun upsertDayRecord(record: DayRecord) {
+        // 用 INSERT IGNORE 确保父行存在，再 touch updatedAt。
+        // 绝不用 REPLACE——会触发 CASCADE 删除该日所有完成记录（数据丢失元凶）。
+        dayRecordDao.insert(record)
+        dayRecordDao.touchUpdatedAt(record.date, record.updatedAt)
+    }
     suspend fun getAllDayRecords(): List<DayRecord> = dayRecordDao.getAll()
 
     // ===== 每日完成事项 =====
@@ -64,4 +71,10 @@ class AppRepository(
      */
     suspend fun getAllRecordedDates(): List<String> =
         dayRecordItemDao.getAllRecordedDates()
+
+    /**
+     * 响应式：每个事项的累计完成天数（任何打卡变更自动推送）
+     */
+    fun observeItemCounts(): Flow<List<ItemCount>> =
+        dayRecordItemDao.observeItemCounts()
 }

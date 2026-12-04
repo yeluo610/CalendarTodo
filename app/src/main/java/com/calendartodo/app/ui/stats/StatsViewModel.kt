@@ -7,10 +7,9 @@ import com.calendartodo.app.data.AppDatabase
 import com.calendartodo.app.data.AppRepository
 import com.calendartodo.app.data.Item
 import com.calendartodo.app.util.AndroidViewModelFactory
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -22,30 +21,18 @@ class StatsViewModel(
     val items: StateFlow<List<Item>> = repo.observeAllItems()
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    /** 每个事项的累计完成天数 */
-    private val _completedCounts = MutableStateFlow<Map<Long, Int>>(emptyMap())
-    val completedCounts: StateFlow<Map<Long, Int>> = _completedCounts.asStateFlow()
+    /**
+     * 每个事项的累计完成天数（响应式）。
+     * items 流 + DB 完成计数流 combine，任何打卡变更自动推送，无需手动 refresh。
+     */
+    val completedCounts: StateFlow<Map<Long, Int>> =
+        combine(items, repo.observeItemCounts()) { list, counts ->
+            val m = counts.associate { it.itemId to it.cnt }
+            list.associate { it.id to (m[it.id] ?: 0) }
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
-    init {
-        // 监听 items 变化，每次 items 更新就重新计算完成天数（问题3修复）
-        viewModelScope.launch {
-            items.collect { list ->
-                refreshCounts(list)
-            }
-        }
-    }
-
-    private suspend fun refreshCounts(list: List<Item>) {
-        val map = mutableMapOf<Long, Int>()
-        for (item in list) {
-            map[item.id] = repo.getDatesByItemId(item.id).size
-        }
-        _completedCounts.value = map
-    }
-
-    fun refreshCounts() {
-        viewModelScope.launch { refreshCounts(items.value) }
-    }
+    /** 兼容旧调用：响应式流已自动更新，无需手动刷新 */
+    fun refreshCounts() { /* 由 DB Flow 自动驱动，空实现保留兼容 */ }
 
     companion object {
         fun factory(app: Application) = AndroidViewModelFactory(app) { application ->

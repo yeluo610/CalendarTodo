@@ -42,11 +42,8 @@ fun ItemsScreen(
     val app = context.applicationContext as android.app.Application
     val viewModel: ItemsViewModel = viewModel(factory = ItemsViewModel.factory(app))
     val items by viewModel.items.collectAsState()
-
-    // 进入页面强制刷新完成天数（打卡页提交后数据更新）
-    androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.refreshCounts() }
-
-    LaunchedEffect(items) { viewModel.refreshCounts() }
+    // 订阅完成计数 StateFlow：打卡变更自动推送，UI 自动重组（修复"错→切换→对"）
+    val completedCounts by viewModel.completedCounts.collectAsState()
 
     var showAddDialog by remember { mutableStateOf(false) }
     var editingItem by remember { mutableStateOf<Item?>(null) }
@@ -95,7 +92,7 @@ fun ItemsScreen(
             items(items, key = { it.id }) { item ->
                 ItemCard(
                     item = item,
-                    completedCount = viewModel.completedCount(item.id),
+                    completedCount = completedCounts[item.id] ?: 0,
                     onEdit = { editingItem = item },
                     onDelete = { deletingItem = item },
                     onToggleDefault = {

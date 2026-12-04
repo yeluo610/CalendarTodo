@@ -57,7 +57,7 @@ class DayRecordItemDaoTest {
 
         val date = "2026-12-03"
         // 先 upsert DayRecord（外键约束）
-        dayRecordDao.upsert(DayRecord(date = date))
+        dayRecordDao.insert(DayRecord(date = date))
 
         // 同一天勾选 3 个事项
         dayRecordItemDao.insert(DayRecordItem(date = date, itemId = item1Id))
@@ -92,7 +92,7 @@ class DayRecordItemDaoTest {
         val dates2 = listOf("2026-12-02", "2026-12-03")
 
         for (d in (dates1 + dates2).toSet()) {
-            dayRecordDao.upsert(DayRecord(date = d))
+            dayRecordDao.insert(DayRecord(date = d))
         }
         for (d in dates1) dayRecordItemDao.insert(DayRecordItem(date = d, itemId = item1Id))
         for (d in dates2) dayRecordItemDao.insert(DayRecordItem(date = d, itemId = item2Id))
@@ -115,7 +115,7 @@ class DayRecordItemDaoTest {
         // 只有 item1 完成的日子
         val only1 = listOf("2026-12-01")
 
-        for (d in (both + only1)) dayRecordDao.upsert(DayRecord(date = d))
+        for (d in (both + only1)) dayRecordDao.insert(DayRecord(date = d))
         for (d in both + only1) dayRecordItemDao.insert(DayRecordItem(date = d, itemId = item1Id))
         for (d in both) dayRecordItemDao.insert(DayRecordItem(date = d, itemId = item2Id))
 
@@ -130,7 +130,7 @@ class DayRecordItemDaoTest {
     fun testDelete() = runBlocking {
         val itemId = itemDao.insert(Item(name = "早起", color = 0, sortOrder = 1))
         val date = "2026-12-03"
-        dayRecordDao.upsert(DayRecord(date = date))
+        dayRecordDao.insert(DayRecord(date = date))
         dayRecordItemDao.insert(DayRecordItem(date = date, itemId = itemId))
 
         assertEquals(1, dayRecordItemDao.getDatesByItemId(itemId).size)
@@ -144,7 +144,7 @@ class DayRecordItemDaoTest {
     fun testDuplicateInsert() = runBlocking {
         val itemId = itemDao.insert(Item(name = "早起", color = 0, sortOrder = 1))
         val date = "2026-12-03"
-        dayRecordDao.upsert(DayRecord(date = date))
+        dayRecordDao.insert(DayRecord(date = date))
 
         dayRecordItemDao.insert(DayRecordItem(date = date, itemId = itemId))
         // 重复插入
@@ -166,7 +166,7 @@ class DayRecordItemDaoTest {
         val date = "2026-12-03"
         // 模拟 submitToday: 先 upsertDayRecord，再循环 setItemCompleted
         // 这正是 DailyViewModel.submitToday 的逻辑
-        dayRecordDao.upsert(DayRecord(date = date))
+        dayRecordDao.insert(DayRecord(date = date))
         // toAdd = [item1, item2, item3]
         for (id in listOf(item1Id, item2Id, item3Id)) {
             dayRecordItemDao.insert(DayRecordItem(date = date, itemId = id))
